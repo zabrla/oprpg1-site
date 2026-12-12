@@ -1,20 +1,10 @@
-import os
 import streamlit as st
 import requests
 
-DEFAULT_API_ROOT = os.getenv("OPRPG_API_ROOT", "http://127.0.0.1:8000/api")
-
-def get_api_root():
-    return st.session_state.get("api_root_override") or DEFAULT_API_ROOT
-
-def get_api_base():
-    return f"{get_api_root().rstrip('/')}/personagens/"
-
-def get_api_login():
-    return f"{get_api_root().rstrip('/')}/auth/login/"
-
-def get_api_registrar():
-    return f"{get_api_root().rstrip('/')}/auth/registrar/"
+API_ROOT = "http://127.0.0.1:8000/api"
+API_BASE = f"{API_ROOT}/personagens/"
+API_LOGIN = f"{API_ROOT}/auth/login/"
+API_REGISTRAR = f"{API_ROOT}/auth/registrar/"
 
 def get_headers():
     token = st.session_state.get("auth_token", "")
