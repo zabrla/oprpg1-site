@@ -11,9 +11,9 @@ def renderizar_tela_login():
             <span class="bs-pill-badge mb-3">Sistema de Gestão Paranormal</span>
             <h1 class="display-5 fw-bold text-white mt-2">
                 Gerencie Seus Agentes<br>
-                <span class="texto-neon">Ordo Realitas Digital</span>
+                <span class="texto-neon">Ordem Manager</span>
             </h1>
-            <p class="text-secondary mx-auto" style="max-width: 540px; font-size: 0.95rem;">
+            <p class="text-secondary mx-auto" style="max-width: 560px;">
                 Crie fichas completas, controle Pontos de Esforço, Sanidade, Rituais e Inventário em tempo real na nuvem.
             </p>
         </div>
@@ -87,7 +87,7 @@ def renderizar_tela_login():
     st.markdown(
         """
         <div class="container mt-5 mb-4">
-            <h4 class="fw-bold text-white mb-3">Recursos da <span class="texto-neon">Plataforma</span></h4>
+            <h4 class="fw-bold text-white mb-3">Recursos do <span class="texto-neon">Ordem Manager</span></h4>
             <div class="row g-3">
                 <div class="col-md-4">
                     <div class="bs-neon-card">

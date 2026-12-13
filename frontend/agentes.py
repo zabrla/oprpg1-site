@@ -38,7 +38,7 @@ def renderizar_hub_agentes():
                     Seus <span class="texto-neon">Agentes</span>
                 </h1>
                 <p class="text-secondary mb-0">
-                    Selecione um agente existente para abrir a ficha ou recrute um novo membro para a Ordem.
+                    Selecione um agente existente para abrir a ficha ou registre um novo membro no Ordem Manager.
                 </p>
             </div>
             """,
@@ -63,7 +63,7 @@ def renderizar_hub_agentes():
             <div class="bs-neon-card text-center py-5">
                 <h4 class="text-white fw-bold mb-2">Nenhum agente registrado ainda</h4>
                 <p class="text-secondary small mb-0">
-                    Clique em <strong>Criar Novo Agente</strong> acima para registrar sua primeira ficha na Ordo Realitas.
+                    Clique em <strong>Criar Novo Agente</strong> acima para registrar sua primeira ficha no Ordem Manager.
                 </p>
             </div>
             """,
@@ -110,15 +110,15 @@ def renderizar_hub_agentes():
                         </div>
                         <div class="d-flex justify-content-between text-center rounded-4 p-2 mb-3" style="background: rgba(11, 8, 18, 0.75); border: 1px solid rgba(168,85,247,0.18);">
                             <div class="flex-fill">
-                                <div class="text-secondary" style="font-size:0.7rem;">PV</div>
+                                <div class="text-secondary" style="font-size:0.75rem;">PV</div>
                                 <div class="fw-bold text-white small">{pv_atual}/{pv_max}</div>
                             </div>
                             <div class="flex-fill border-start border-end" style="border-color: rgba(168,85,247,0.2) !important;">
-                                <div class="text-secondary" style="font-size:0.7rem;">PE</div>
+                                <div class="text-secondary" style="font-size:0.75rem;">PE</div>
                                 <div class="fw-bold text-white small">{pe_atual}/{pe_max}</div>
                             </div>
                             <div class="flex-fill">
-                                <div class="text-secondary" style="font-size:0.7rem;">SAN</div>
+                                <div class="text-secondary" style="font-size:0.75rem;">SAN</div>
                                 <div class="fw-bold text-white small">{san_atual}/{san_max}</div>
                             </div>
                         </div>

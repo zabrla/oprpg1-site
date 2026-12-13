@@ -194,12 +194,14 @@ def aplicar_tema_bootstrap():
             }
 
             .bs-navbar-custom {
-                background: rgba(19, 14, 32, 0.78);
+                background: rgba(19, 14, 32, 0.85);
                 backdrop-filter: blur(14px);
-                border: 1px solid var(--border-glow);
+                border: 1px solid rgba(168, 85, 247, 0.32);
                 border-radius: 999px;
-                padding: 0.7rem 1.5rem;
+                padding: 0.75rem 1.6rem;
                 margin-bottom: 1.5rem;
+                min-height: 64px;
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(147, 51, 234, 0.14);
             }
 
             .bs-pill-badge {
@@ -236,14 +238,43 @@ def aplicar_tema_bootstrap():
                 line-height: 1.1;
             }
 
-            .st-key-header_ordo_realitas {
-                background: rgba(19, 14, 32, 0.85) !important;
+            .st-key-header_ordem_manager {
+                background: rgba(19, 14, 32, 0.88) !important;
                 backdrop-filter: blur(14px) !important;
                 border: 1px solid rgba(168, 85, 247, 0.32) !important;
                 border-radius: 999px !important;
-                padding: 0.6rem 1.45rem !important;
+                padding: 0.65rem 1.6rem !important;
                 margin-bottom: 1.5rem !important;
                 box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(147, 51, 234, 0.14) !important;
+            }
+
+            .st-key-header_ordem_manager div[data-testid="stHorizontalBlock"] {
+                align-items: center !important;
+            }
+
+            .st-key-header_ordem_manager div[data-testid="column"] {
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+            }
+
+            .st-key-header_ordem_manager div[data-testid="stMarkdownContainer"] p {
+                margin-bottom: 0 !important;
+            }
+
+            .st-key-header_ordem_manager div[data-testid="stButton"] {
+                margin-bottom: 0 !important;
+            }
+
+            .st-key-header_ordem_manager button {
+                height: 42px !important;
+                min-height: 42px !important;
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                margin: 0 !important;
             }
         </style>
         """,
@@ -257,11 +288,11 @@ def renderizar_navbar_bootstrap(usuario_nome=None):
             """
             <div class="bs-navbar-custom d-flex flex-wrap justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-3">
-                    <span class="fw-bold fs-4 text-white">ORDO<span style="color:#a855f7;">REALITAS</span></span>
-                    <span class="d-none d-md-inline text-secondary small">Arquivo Confidencial &amp; Fichas</span>
+                    <span class="fw-bold fs-4 text-white" style="line-height: 1;">ORDEM <span style="color:#a855f7;">MANAGER</span></span>
+                    <span class="d-none d-md-inline text-secondary small" style="line-height: 1;">Arquivo Confidencial &amp; Fichas</span>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="bs-pill-badge">Acesso Restrito • Ordo Realitas</span>
+                <div class="d-flex align-items-center">
+                    <span class="bs-pill-badge">Acesso Restrito • Ordem Manager</span>
                 </div>
             </div>
             """,
@@ -269,14 +300,14 @@ def renderizar_navbar_bootstrap(usuario_nome=None):
         )
         return
 
-    with st.container(key="header_ordo_realitas"):
-        col_brand, col_agentes, col_user, col_sair = st.columns([4.2, 1.5, 1.8, 1.0], vertical_alignment="center")
+    with st.container(key="header_ordem_manager"):
+        col_brand, col_agentes, col_user, col_sair = st.columns([4.1, 1.5, 1.8, 1.0], vertical_alignment="center")
         with col_brand:
             st.markdown(
                 """
-                <div class="d-flex align-items-center gap-3" style="padding: 0.2rem 0;">
-                    <span class="fw-bold fs-4 text-white">ORDO<span style="color:#a855f7;">REALITAS</span></span>
-                    <span class="d-none d-lg-inline text-secondary small">Arquivo Confidencial &amp; Fichas</span>
+                <div style="display: flex; align-items: center; gap: 0.85rem; height: 42px;">
+                    <span class="fw-bold fs-4 text-white" style="line-height: 1; letter-spacing: 0.02em;">ORDEM <span style="color:#a855f7;">MANAGER</span></span>
+                    <span class="d-none d-lg-inline text-secondary small" style="line-height: 1;">Arquivo Confidencial &amp; Fichas</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -294,8 +325,8 @@ def renderizar_navbar_bootstrap(usuario_nome=None):
         with col_user:
             st.markdown(
                 f"""
-                <div class="text-center">
-                    <span class="badge rounded-pill px-3 py-2" style="background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #f3e8ff; font-size: 0.9rem;">
+                <div style="display: flex; align-items: center; justify-content: center; height: 42px;">
+                    <span class="badge rounded-pill px-3" style="background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #f3e8ff; font-size: 0.9rem; height: 42px; display: inline-flex; align-items: center; justify-content: center; width: 100%;">
                         Agente: {usuario_nome}
                     </span>
                 </div>

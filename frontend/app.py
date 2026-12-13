@@ -7,7 +7,7 @@ from ficha import renderizar_ficha
 from api_client import API_BASE, api_get
 
 st.set_page_config(
-    page_title="Ordo Realitas - Arquivo de Agentes",
+    page_title="Ordem Manager - Arquivo de Agentes",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
