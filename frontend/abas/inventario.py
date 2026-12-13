@@ -18,7 +18,7 @@ from dados import (
     ELEMENTOS_RITUAIS,
 )
 from api_client import api_patch
-from catalogo_itens import CATALOGO_OFICIAL
+from catalogo_itens import CATALOGO_ITENS
 
 def alternar_item_combate(ficha_id, inventario_atual, idx_item):
     ficha_url = f"{API_BASE}{ficha_id}/"
@@ -40,65 +40,33 @@ def formatar_lista_mods(mods_raw):
         return ", ".join(m.split(" (")[0] for m in mods_raw)
     return str(mods_raw) if mods_raw else ""
 
-def montar_item_do_catalogo(item_cat, em_combate):
-    tipo = item_cat["tipo_item"]
-    base = {
-        "nome": item_cat["nome"],
-        "tipo_item": tipo,
-        "categoria": item_cat.get("categoria", "0"),
-        "espacos": float(item_cat.get("espacos", 1.0)),
-        "detalhes": item_cat.get("detalhes", ""),
-        "em_combate": em_combate,
-    }
-    if tipo == "Arma":
-        base.update({
-            "proficiencia": item_cat.get("proficiencia", "Armas Simples"),
-            "tipo_arma": item_cat.get("tipo_arma", "Corpo a Corpo"),
-            "empunhadura": item_cat.get("empunhadura", "Uma Mão"),
-            "dano": item_cat.get("dano", ""),
-            "dano_secundario": item_cat.get("dano_secundario", ""),
-            "critico": item_cat.get("critico", "20"),
-            "multiplicador": item_cat.get("multiplicador", "x2"),
-            "tipo_dano": item_cat.get("tipo_dano", "Balístico"),
-            "alcance": item_cat.get("alcance", "Curto"),
-            "melhoria": [],
-            "pericia_teste": "Luta" if item_cat.get("tipo_arma") == "Corpo a Corpo" else "Pontaria",
-        })
-    elif tipo == "Proteção":
-        base.update({
-            "defesa_bonus": int(item_cat.get("defesa_bonus", 5)),
-            "melhoria": [],
-        })
-    elif tipo == "Munição":
-        base.update({
-            "melhoria": [],
-        })
-    elif tipo == "Geral":
-        base.update({
-            "tag": item_cat.get("tag", "Itens Operacionais"),
-            "melhoria": [],
-            "pericia_teste": "",
-        })
-    elif tipo == "Item Amaldiçoado":
-        base.update({
-            "elemento": item_cat.get("elemento", "Sangue"),
-            "pericia_teste": "",
-        })
-    return base
-
 def renderizar_aba_inventario(ficha):
     ficha_id = ficha["id"]
     ficha_url = f"{API_BASE}{ficha_id}/"
-
-    st.subheader("Inventário Completo")
 
     inventario_atual = ficha.get("inventario", [])
     carga_usada = sum(float(item.get("espacos", 0)) for item in inventario_atual)
     carga_max = ficha.get("carga_max", 5)
 
-    c_carga1, c_carga2 = st.columns(2)
-    c_carga1.metric("Carga Atual", f"{carga_usada:g} / {carga_max}")
-    c_carga2.metric("Limite Máximo", f"{carga_max * 2}")
+    col_inv_tit, col_inv_carga = st.columns([3.2, 2.2], vertical_alignment="center")
+    with col_inv_tit:
+        st.markdown("#### Inventário Completo")
+    with col_inv_carga:
+        st.markdown(
+            f"""
+            <div style="display: flex; gap: 0.5rem; text-align: center;">
+                <div style="flex: 1; border-radius: 14px; padding: 0.45rem 0.5rem; background: rgba(11, 8, 18, 0.8); border: 1px solid rgba(168,85,247,0.3);">
+                    <div class="text-secondary fw-bold" style="font-size: 0.65rem;">CARGA ATUAL</div>
+                    <div class="text-white fw-bold" style="font-size: 1.15rem;">{carga_usada:g} / {carga_max}</div>
+                </div>
+                <div style="flex: 1; border-radius: 14px; padding: 0.45rem 0.5rem; background: rgba(11, 8, 18, 0.8); border: 1px solid rgba(168,85,247,0.3);">
+                    <div class="text-secondary fw-bold" style="font-size: 0.65rem;">LIMITE MÁXIMO</div>
+                    <div class="text-white fw-bold" style="font-size: 1.15rem;">{carga_max * 2}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     if carga_usada > carga_max * 2:
         st.error("Acima do limite máximo de carga.")
@@ -109,14 +77,14 @@ def renderizar_aba_inventario(ficha):
     if chave_modo_inv not in st.session_state:
         st.session_state[chave_modo_inv] = None
 
-    col_btn1, col_btn2 = st.columns(2)
+    col_btn1, col_btn2 = st.columns(2, gap="small")
     with col_btn1:
         ativo_add = st.session_state[chave_modo_inv] == "adicionar"
         if st.button(
-            "+ Adicionar Item",
-            key=f"btn_abrir_add_{ficha_id}",
+            "Adicionar do Catálogo",
+            key=f"btn_abrir_add_inv_{ficha_id}",
             type="primary" if ativo_add else "secondary",
-            use_container_width=True
+            use_container_width=True,
         ):
             st.session_state[chave_modo_inv] = None if ativo_add else "adicionar"
             st.rerun()
@@ -124,87 +92,117 @@ def renderizar_aba_inventario(ficha):
     with col_btn2:
         ativo_criar = st.session_state[chave_modo_inv] == "criar"
         if st.button(
-            "+ Criar Item",
-            key=f"btn_abrir_criar_{ficha_id}",
+            "Criar Personalizado",
+            key=f"btn_abrir_criar_inv_{ficha_id}",
             type="primary" if ativo_criar else "secondary",
-            use_container_width=True
+            use_container_width=True,
         ):
             st.session_state[chave_modo_inv] = None if ativo_criar else "criar"
             st.rerun()
 
     if st.session_state[chave_modo_inv] == "adicionar":
         with st.container(border=True):
-            st.markdown("#### Catálogo Oficial (Filtros por Tipo)")
-            cols_filtros = st.columns(len(TIPOS_ITEM))
-            tipos_marcados = []
-            for idx_t, t_nome in enumerate(TIPOS_ITEM):
-                if cols_filtros[idx_t].checkbox(t_nome, value=False, key=f"flt_tipo_{ficha_id}_{t_nome}"):
-                    tipos_marcados.append(t_nome)
+            c_head_inv, c_limpar_inv = st.columns([4, 1], vertical_alignment="center")
+            with c_head_inv:
+                st.markdown("##### Catálogo Oficial de Equipamentos")
+            with c_limpar_inv:
+                if st.button("Limpar Filtros", key=f"limpar_inv_{ficha_id}", type="secondary", use_container_width=True):
+                    for tipo_nome in TIPOS_ITEM:
+                        st.session_state[f"flt_inv_tipo_{ficha_id}_{tipo_nome}"] = False
+                    st.session_state[f"busca_inv_{ficha_id}"] = ""
+                    st.rerun()
 
-            busca_nome = st.text_input(
-                "Buscar por nome",
-                placeholder="Digite o nome do item para filtrar...",
-                key=f"busca_cat_{ficha_id}"
+            busca_inv = st.text_input(
+                "Buscar item por nome",
+                placeholder="Buscar por nome, tag ou descrição...",
+                key=f"busca_inv_{ficha_id}",
+                label_visibility="collapsed",
             ).strip().lower()
 
-            if not tipos_marcados and not busca_nome:
-                st.info("Marque um ou mais tipos acima ou digite um nome para buscar no catálogo.")
+            st.caption("Tipo de Equipamento")
+            cols_tipo = st.columns(len(TIPOS_ITEM), gap="small")
+            tipos_marcados = []
+            for idx_t, tipo_nome in enumerate(TIPOS_ITEM):
+                if cols_tipo[idx_t].checkbox(tipo_nome, value=False, key=f"flt_inv_tipo_{ficha_id}_{tipo_nome}"):
+                    tipos_marcados.append(tipo_nome)
+
+            ativar_combate_cat = st.checkbox(
+                "Ativar automaticamente na coluna de Combate ao adicionar",
+                value=False,
+                key=f"cat_combate_{ficha_id}",
+            )
+
+            if not tipos_marcados and not busca_inv:
+                st.info("Selecione um ou mais tipos de equipamento acima ou digite um nome para buscar no catálogo.")
             else:
                 itens_filtrados = [
-                    it for it in CATALOGO_OFICIAL
-                    if (not tipos_marcados or it["tipo_item"] in tipos_marcados)
-                    and (not busca_nome or busca_nome in it["nome"].lower())
+                    it for it in CATALOGO_ITENS
+                    if (not tipos_marcados or it.get("tipo_item") in tipos_marcados)
+                    and (
+                        not busca_inv
+                        or busca_inv in it.get("nome", "").lower()
+                        or busca_inv in it.get("detalhes", "").lower()
+                        or busca_inv in it.get("tag", "").lower()
+                    )
                 ]
 
-                st.caption(f"Exibindo {len(itens_filtrados)} item(ns)")
+                st.caption(f"{len(itens_filtrados)} item(ns) encontrado(s)")
 
                 if not itens_filtrados:
                     st.info("Nenhum item encontrado para os filtros selecionados.")
                 else:
-                    for idx_cat, item_cat in enumerate(itens_filtrados):
-                        with st.container(border=True):
-                            cc1, cc2, cc3, cc4 = st.columns([3.2, 1.1, 1.1, 0.8])
-                            with cc1:
-                                t_cat = item_cat["tipo_item"]
-                                st.markdown(f"**{item_cat['nome']}** `{t_cat}`")
-                                resumo = []
-                                if t_cat == "Arma":
-                                    resumo.append(f"{item_cat.get('proficiencia', '')} ({item_cat.get('tipo_arma', '')})")
-                                    resumo.append(f"Dano: {item_cat.get('dano', '')} [{item_cat.get('tipo_dano', '')}]")
-                                    resumo.append(f"Crítico: {item_cat.get('critico', '20')}/{item_cat.get('multiplicador', 'x2')}")
-                                    resumo.append(f"Alcance: {item_cat.get('alcance', '')}")
-                                elif t_cat == "Proteção":
-                                    resumo.append(f"Defesa: +{item_cat.get('defesa_bonus', 0)}")
-                                elif t_cat == "Geral":
-                                    resumo.append(item_cat.get("tag", ""))
-                                elif t_cat == "Item Amaldiçoado":
-                                    resumo.append(f"Elemento: {item_cat.get('elemento', '')}")
-                                if item_cat.get("detalhes"):
-                                    resumo.append(item_cat["detalhes"])
-                                st.caption(" | ".join(r for r in resumo if r))
-
-                            with cc2:
-                                st.markdown(f"Cat **{item_cat.get('categoria', '0')}**<br>{item_cat.get('espacos', 1):g} esp.", unsafe_allow_html=True)
-
-                            with cc3:
-                                comb_padrao = item_cat["tipo_item"] == "Arma"
-                                ativar_comb = st.checkbox(
-                                    "Combate",
-                                    value=comb_padrao,
-                                    key=f"cat_comb_{ficha_id}_{idx_cat}_{item_cat['nome']}"
-                                )
-
-                            with cc4:
-                                if st.button("+", key=f"cat_add_btn_{ficha_id}_{idx_cat}_{item_cat['nome']}", type="primary", use_container_width=True):
-                                    novo_item = montar_item_do_catalogo(item_cat, ativar_comb)
-                                    api_patch(ficha_url, {"inventario": inventario_atual + [novo_item]})
-                                    st.rerun()
+                    with st.container(height=360, border=False):
+                        for idx_cat, item_cat in enumerate(itens_filtrados):
+                            with st.container(border=True):
+                                ci1, ci2 = st.columns([5.2, 1.1], vertical_alignment="center")
+                                with ci1:
+                                    tipo_c = item_cat.get("tipo_item", "Geral")
+                                    cat_c = item_cat.get("categoria", "0")
+                                    esp_c = item_cat.get("espacos", 1)
+                                    st.markdown(
+                                        f"""
+                                        <div class="mb-1">
+                                            <span class="badge rounded-pill me-1" style="background: rgba(147,51,234,0.28); border:1px solid #a855f7; color:#f3e8ff;">
+                                                {tipo_c}
+                                            </span>
+                                            <span class="badge rounded-pill" style="background: rgba(255,255,255,0.06); border:1px solid rgba(168,85,247,0.22); color:#cbd5e1;">
+                                                Cat {cat_c} • {esp_c:g} esp.
+                                            </span>
+                                        </div>
+                                        <div class="text-white fw-bold">{item_cat['nome']}</div>
+                                        """,
+                                        unsafe_allow_html=True,
+                                    )
+                                    sub_c = []
+                                    if tipo_c == "Arma":
+                                        if item_cat.get("dano"):
+                                            sub_c.append(f"Dano: {item_cat['dano']} ({item_cat.get('tipo_dano', '')})")
+                                        if item_cat.get("critico"):
+                                            sub_c.append(f"Crítico: {item_cat['critico']}/{item_cat.get('multiplicador', 'x2')}")
+                                        if item_cat.get("alcance"):
+                                            sub_c.append(f"Alcance: {item_cat['alcance']}")
+                                    elif tipo_c == "Proteção":
+                                        sub_c.append(f"Defesa: +{item_cat.get('defesa_bonus', 0)}")
+                                    elif tipo_c == "Geral" and item_cat.get("tag"):
+                                        sub_c.append(f"Tag: {item_cat['tag']}")
+                                    elif tipo_c == "Item Amaldiçoado" and item_cat.get("elemento"):
+                                        sub_c.append(f"Elemento: {item_cat['elemento']}")
+                                    if item_cat.get("detalhes"):
+                                        sub_c.append(item_cat["detalhes"])
+                                    if sub_c:
+                                        st.caption(" | ".join(sub_c))
+                                with ci2:
+                                    if st.button("Adicionar", key=f"inv_cat_add_{ficha_id}_{idx_cat}_{item_cat['nome']}", type="primary", use_container_width=True):
+                                        novo_item = dict(item_cat)
+                                        novo_item["em_combate"] = ativar_combate_cat or (tipo_c == "Arma")
+                                        api_patch(ficha_url, {"inventario": inventario_atual + [novo_item]})
+                                        st.rerun()
 
     elif st.session_state[chave_modo_inv] == "criar":
         with st.container(border=True):
-            st.markdown("#### Criar Item Personalizado")
+            st.markdown("##### Criar Item Personalizado")
             c_top1, c_top2 = st.columns([2, 1.5])
-            item_nome = c_top1.text_input("Nome do Item *", key=f"in_nome_{ficha_id}", placeholder="Ex: Pistola Customizada, Amuleto Próprio")
+            item_nome = c_top1.text_input("Nome do Item *", key=f"in_nome_{ficha_id}", placeholder="Ex: Pistola, Katana, Colete Leve")
             tipo_item = c_top2.selectbox("Tipo de Item *", TIPOS_ITEM, key=f"in_tipo_{ficha_id}")
 
             lista_pericias = list(PERICIAS_INFO.keys())
@@ -219,7 +217,7 @@ def renderizar_aba_inventario(ficha):
                 arma_mods = st.multiselect(
                     "Modificações da Arma (+I categoria por melhoria)",
                     opcoes_mod_arma,
-                    key=f"in_amods_{ficha_id}"
+                    key=f"in_amods_{ficha_id}",
                 )
 
                 a4, a5, a6, a7 = st.columns(4)
@@ -240,12 +238,12 @@ def renderizar_aba_inventario(ficha):
 
                 cat_final = calcular_categoria_final(item_cat_base, len(arma_mods))
                 esp_final = max(0.0, item_esp_base - (1.0 if any(m.startswith("Discreta") for m in arma_mods) else 0.0))
-                st.caption(f"Categoria Final com melhorias: **{cat_final}** | Espaço Final: **{esp_final:g}**")
+                st.caption(f"Categoria Final: **{cat_final}** | Espaço Final: **{esp_final:g}**")
 
                 item_desc = st.text_input("Descrição (Opcional)", key=f"in_adesc_{ficha_id}")
                 item_combate = st.checkbox("Ativar na coluna de Combate", value=True, key=f"in_acomb_{ficha_id}")
 
-                if st.button("Salvar Arma no Inventário", type="primary", use_container_width=True, key=f"btn_add_arma_{ficha_id}"):
+                if st.button("Adicionar Arma ao Inventário", type="primary", use_container_width=True, key=f"btn_add_arma_{ficha_id}"):
                     if item_nome.strip():
                         novo_item = {
                             "nome": item_nome.strip(),
@@ -281,7 +279,7 @@ def renderizar_aba_inventario(ficha):
                 prot_mods = st.multiselect(
                     "Modificações da Proteção (+I categoria por melhoria)",
                     MODIFICACOES_PROTECAO,
-                    key=f"in_pmods_{ficha_id}"
+                    key=f"in_pmods_{ficha_id}",
                 )
 
                 def_final = prot_defesa + (2 if any(m.startswith("Reforçada") for m in prot_mods) else 0)
@@ -290,7 +288,7 @@ def renderizar_aba_inventario(ficha):
                     item_esp_base
                     + (1.0 if any(m.startswith("Blindada") for m in prot_mods) else 0.0)
                     + (1.0 if any(m.startswith("Reforçada") for m in prot_mods) else 0.0)
-                    - (1.0 if any(m.startswith("Discreta") for m in prot_mods) else 0.0)
+                    - (1.0 if any(m.startswith("Discreta") for m in prot_mods) else 0.0),
                 )
                 cat_final = calcular_categoria_final(item_cat_base, len(prot_mods))
                 st.caption(f"Defesa Final: **+{def_final}** | Categoria Final: **{cat_final}** | Espaço Final: **{esp_final:g}**")
@@ -298,7 +296,7 @@ def renderizar_aba_inventario(ficha):
                 item_desc = st.text_input("Descrição (Opcional)", key=f"in_pdesc_{ficha_id}")
                 item_combate = st.checkbox("Ativar na coluna de Combate", value=False, key=f"in_pcomb_{ficha_id}")
 
-                if st.button("Salvar Proteção no Inventário", type="primary", use_container_width=True, key=f"btn_add_prot_{ficha_id}"):
+                if st.button("Adicionar Proteção ao Inventário", type="primary", use_container_width=True, key=f"btn_add_prot_{ficha_id}"):
                     if item_nome.strip():
                         novo_item = {
                             "nome": item_nome.strip(),
@@ -324,7 +322,7 @@ def renderizar_aba_inventario(ficha):
                 mun_mods = st.multiselect(
                     "Modificações de Munição (+I categoria por melhoria)",
                     MODIFICACOES_MUNICAO,
-                    key=f"in_mmods_{ficha_id}"
+                    key=f"in_mmods_{ficha_id}",
                 )
                 cat_final = calcular_categoria_final(item_cat_base, len(mun_mods))
                 st.caption(f"Categoria Final: **{cat_final}**")
@@ -332,7 +330,7 @@ def renderizar_aba_inventario(ficha):
                 item_desc = st.text_input("Descrição (Opcional)", key=f"in_mdesc_{ficha_id}", placeholder="Ex: Balas curtas, Cartuchos")
                 item_combate = st.checkbox("Ativar na coluna de Combate", value=False, key=f"in_mcomb_{ficha_id}")
 
-                if st.button("Salvar Munição no Inventário", type="primary", use_container_width=True, key=f"btn_add_mun_{ficha_id}"):
+                if st.button("Adicionar Munição ao Inventário", type="primary", use_container_width=True, key=f"btn_add_mun_{ficha_id}"):
                     if item_nome.strip():
                         novo_item = {
                             "nome": item_nome.strip(),
@@ -358,7 +356,7 @@ def renderizar_aba_inventario(ficha):
                 geral_mods = st.multiselect(
                     "Modificações para Acessórios / Gerais (+I categoria por melhoria)",
                     MODIFICACOES_GERAL,
-                    key=f"in_gmods_{ficha_id}"
+                    key=f"in_gmods_{ficha_id}",
                 )
 
                 cat_final = calcular_categoria_final(item_cat_base, len(geral_mods))
@@ -368,12 +366,12 @@ def renderizar_aba_inventario(ficha):
                 geral_pericia = st.selectbox(
                     "Perícia Associada para Teste (Opcional)",
                     ["Nenhuma"] + lista_pericias,
-                    key=f"in_gper_{ficha_id}"
+                    key=f"in_gper_{ficha_id}",
                 )
                 item_desc = st.text_input("Descrição (Opcional)", key=f"in_gdesc_{ficha_id}")
                 item_combate = st.checkbox("Ativar na coluna de Combate", value=False, key=f"in_gcomb_{ficha_id}")
 
-                if st.button("Salvar Item Geral no Inventário", type="primary", use_container_width=True, key=f"btn_add_ger_{ficha_id}"):
+                if st.button("Adicionar Item Geral ao Inventário", type="primary", use_container_width=True, key=f"btn_add_ger_{ficha_id}"):
                     if item_nome.strip():
                         novo_item = {
                             "nome": item_nome.strip(),
@@ -401,12 +399,12 @@ def renderizar_aba_inventario(ficha):
                 ia_pericia = st.selectbox(
                     "Perícia Associada para Teste (Opcional)",
                     ["Nenhuma"] + lista_pericias,
-                    key=f"in_iaper_{ficha_id}"
+                    key=f"in_iaper_{ficha_id}",
                 )
                 item_desc = st.text_input("Descrição (Opcional)", key=f"in_iadesc_{ficha_id}")
                 item_combate = st.checkbox("Ativar na coluna de Combate", value=False, key=f"in_iacomb_{ficha_id}")
 
-                if st.button("Salvar Item Amaldiçoado no Inventário", type="primary", use_container_width=True, key=f"btn_add_ia_{ficha_id}"):
+                if st.button("Adicionar Item Amaldiçoado ao Inventário", type="primary", use_container_width=True, key=f"btn_add_ia_{ficha_id}"):
                     if item_nome.strip():
                         novo_item = {
                             "nome": item_nome.strip(),
@@ -424,12 +422,12 @@ def renderizar_aba_inventario(ficha):
                     else:
                         st.error("Informe o nome do item amaldiçoado.")
 
-    st.divider()
+    st.write("")
 
     if not inventario_atual:
         st.caption("Nenhum item no inventário.")
     else:
-        h1, h2, h3, h4, h5 = st.columns([1.1, 2.8, 1, 1, 0.6])
+        h1, h2, h3, h4, h5 = st.columns([1.1, 2.8, 1, 1, 0.9])
         h1.markdown("**Combate**")
         h2.markdown("**Item**")
         h3.markdown("**Categoria**")
@@ -438,15 +436,14 @@ def renderizar_aba_inventario(ficha):
 
         for idx_item, item in enumerate(inventario_atual):
             with st.container(border=True):
-                c1, c2, c3, c4, c5 = st.columns([1.1, 2.8, 1, 1, 0.6])
+                c1, c2, c3, c4, c5 = st.columns([1.1, 2.8, 1, 1, 0.9], vertical_alignment="center")
                 with c1:
                     st.checkbox(
-                        "Combate",
+                        "Ativo",
                         value=bool(item.get("em_combate", False)),
                         key=f"chk_comb_{ficha_id}_{idx_item}",
-                        label_visibility="collapsed",
                         on_change=alternar_item_combate,
-                        args=(ficha_id, inventario_atual, idx_item)
+                        args=(ficha_id, inventario_atual, idx_item),
                     )
                 with c2:
                     tipo_it = item.get("tipo_item", "Geral")
@@ -501,7 +498,7 @@ def renderizar_aba_inventario(ficha):
                 with c4:
                     st.markdown(f"**{item.get('espacos', 1):g}** esp.")
                 with c5:
-                    if st.button("🗑️", key=f"del_inv_{ficha_id}_{idx_item}", help="Apagar item"):
+                    if st.button("Remover", key=f"del_inv_{ficha_id}_{idx_item}", type="secondary", use_container_width=True):
                         filtrada = [it for i, it in enumerate(inventario_atual) if i != idx_item]
                         api_patch(ficha_url, {"inventario": filtrada})
                         st.rerun()

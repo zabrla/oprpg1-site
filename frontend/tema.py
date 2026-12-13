@@ -72,6 +72,20 @@ def aplicar_tema_bootstrap():
                 box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25) !important;
             }
 
+            div[data-testid="stCheckbox"] label {
+                background: rgba(14, 10, 24, 0.85);
+                border: 1px solid rgba(168, 85, 247, 0.24);
+                border-radius: 999px;
+                padding: 0.32rem 0.85rem;
+                transition: all 0.18s ease;
+                width: 100%;
+            }
+
+            div[data-testid="stCheckbox"] label:hover {
+                border-color: #a855f7;
+                background: rgba(147, 51, 234, 0.16);
+            }
+
             button[kind="primary"], div[data-testid="stFormSubmitButton"] button {
                 background: linear-gradient(90deg, #9333ea 0%, #7e22ce 100%) !important;
                 color: #ffffff !important;
@@ -139,12 +153,13 @@ def aplicar_tema_bootstrap():
             .bs-pill-badge {
                 background: linear-gradient(90deg, #9333ea, #6d28d9);
                 color: #fff;
-                font-size: 0.75rem;
+                font-size: 0.72rem;
                 font-weight: 700;
-                padding: 0.35rem 1rem;
+                padding: 0.3rem 0.95rem;
                 border-radius: 999px;
                 display: inline-block;
-                box-shadow: 0 0 18px rgba(147, 51, 234, 0.5);
+                box-shadow: 0 0 16px rgba(147, 51, 234, 0.45);
+                letter-spacing: 0.03em;
             }
 
             .bs-neon-card {

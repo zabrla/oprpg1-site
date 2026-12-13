@@ -34,17 +34,21 @@ def renderizar_criacao():
         )
 
     if etapa_atual == 1:
-        col_form, col_preview = st.columns([1.6, 1], gap="large")
+        col_form, col_preview = st.columns([1.45, 1], gap="large")
 
         with col_form:
             with st.container(border=True):
                 st.markdown("#### Identidade do Agente")
                 st.caption("Defina o nome de registro e uma foto opcional para o arquivo da Ordem.")
-                nome_input = st.text_input(
-                    "Nome do Agente *",
-                    value=st.session_state.novo_nome,
-                    placeholder="Ex: Arthur Cervero",
-                )
+
+                col_nome, col_vazio = st.columns([1.6, 0.4])
+                with col_nome:
+                    nome_input = st.text_input(
+                        "Nome do Agente *",
+                        value=st.session_state.novo_nome,
+                        placeholder="Ex: Arthur Cervero",
+                    )
+
                 imagem_upload = st.file_uploader(
                     "Foto de Perfil (PNG ou JPG - Opcional)",
                     type=["png", "jpg", "jpeg"],
@@ -54,7 +58,7 @@ def renderizar_criacao():
                     st.session_state.novo_icone_b64 = base64.b64encode(bytes_img).decode("utf-8")
 
                 st.write("")
-                col_btn_esp, col_btn_prox = st.columns([1.2, 1])
+                col_btn_prox, col_btn_esp = st.columns([1, 1])
                 with col_btn_prox:
                     if st.button("Avançar para Origem", type="primary", use_container_width=True):
                         if not nome_input.strip():
@@ -293,25 +297,42 @@ def renderizar_criacao():
         elif pontos_restantes < 0:
             erros_validacao.append(f"Você excedeu o limite em {abs(pontos_restantes)} ponto(s).")
 
+        if erros_validacao:
+            status_texto = " • ".join(erros_validacao)
+            status_cor = "#f87171"
+            status_bg = "rgba(239, 68, 68, 0.14)"
+            status_borda = "rgba(248, 113, 113, 0.35)"
+        else:
+            status_texto = "Distribuição válida. Pronto para finalizar."
+            status_cor = "#c084fc"
+            status_bg = "rgba(147, 51, 234, 0.16)"
+            status_borda = "rgba(168, 85, 247, 0.35)"
+
         st.write("")
-        col_pts, col_previa = st.columns([1.15, 1.85], gap="medium")
+        col_pts, col_previa = st.columns([1.2, 1.8], gap="medium")
 
         with col_pts:
             with st.container(border=True):
                 st.markdown(
                     f"""
-                    <div style="display: flex; justify-content: space-between; align-items: center; height: 74px;">
-                        <div>
-                            <div class="text-secondary small fw-semibold">Pontos Disponíveis</div>
-                            <div class="bs-stat-number">{pontos_restantes}</div>
+                    <div style="display: flex; flex-direction: column; justify-content: space-between; height: 112px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div class="text-secondary small fw-semibold">Pontos Disponíveis</div>
+                                <div class="bs-stat-number">{pontos_restantes}</div>
+                            </div>
+                            <div class="text-secondary small text-end" style="max-width: 170px;">
+                                Base 1 + 4 pontos (máx. 3; até um 0).
+                            </div>
                         </div>
-                        <div class="text-secondary small text-end" style="max-width: 175px;">
-                            Base 1 em tudo + 4 pontos (máx. 3; até um 0).
+                        <div style="background: {status_bg}; border: 1px solid {status_borda}; color: {status_cor}; border-radius: 12px; padding: 0.42rem 0.75rem; font-size: 0.78rem; font-weight: 600;">
+                            {status_texto}
                         </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
+                st.write("")
                 if st.button("Resetar Atributos", key="btn_reset_attr", type="secondary", use_container_width=True):
                     st.session_state.novos_atributos = {
                         "agilidade": 1,
@@ -332,36 +353,33 @@ def renderizar_criacao():
             with st.container(border=True):
                 st.markdown(
                     f"""
-                    <div style="display: flex; flex-direction: column; justify-content: space-between; height: 118px;">
-                        <div class="text-secondary small fw-semibold text-truncate">
-                            Prévia Inicial • {st.session_state.novo_nome} ({st.session_state.nova_classe} / {st.session_state.nova_origem})
+                    <div style="display: flex; flex-direction: column; justify-content: space-between; height: 166px;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-white fw-bold small">Prévia Inicial • {st.session_state.novo_nome}</span>
+                            <span class="bs-pill-badge">{st.session_state.nova_classe} • {st.session_state.nova_origem}</span>
                         </div>
-                        <div style="display: flex; gap: 0.65rem; text-align: center; align-items: stretch;">
-                            <div style="flex: 1; border-radius: 14px; padding: 0.65rem 0.25rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">PV</div>
-                                <div class="fw-bold text-white" style="font-size: 1.35rem; line-height: 1.25;">{pv_previa}</div>
+                        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; text-align: center;">
+                            <div style="border-radius: 16px; padding: 0.9rem 0.25rem; background: rgba(11, 8, 18, 0.82); border: 1px solid rgba(168,85,247,0.25);">
+                                <div class="text-secondary fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em;">PV</div>
+                                <div class="fw-bold text-white" style="font-size: 1.55rem; line-height: 1.25;">{pv_previa}</div>
                             </div>
-                            <div style="flex: 1; border-radius: 14px; padding: 0.65rem 0.25rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">PE</div>
-                                <div class="fw-bold text-white" style="font-size: 1.35rem; line-height: 1.25;">{pe_previa}</div>
+                            <div style="border-radius: 16px; padding: 0.9rem 0.25rem; background: rgba(11, 8, 18, 0.82); border: 1px solid rgba(168,85,247,0.25);">
+                                <div class="text-secondary fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em;">PE</div>
+                                <div class="fw-bold text-white" style="font-size: 1.55rem; line-height: 1.25;">{pe_previa}</div>
                             </div>
-                            <div style="flex: 1; border-radius: 14px; padding: 0.65rem 0.25rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">SAN</div>
-                                <div class="fw-bold text-white" style="font-size: 1.35rem; line-height: 1.25;">{san_previa}</div>
+                            <div style="border-radius: 16px; padding: 0.9rem 0.25rem; background: rgba(11, 8, 18, 0.82); border: 1px solid rgba(168,85,247,0.25);">
+                                <div class="text-secondary fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em;">SAN</div>
+                                <div class="fw-bold text-white" style="font-size: 1.55rem; line-height: 1.25;">{san_previa}</div>
                             </div>
-                            <div style="flex: 1; border-radius: 14px; padding: 0.65rem 0.25rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">DEFESA</div>
-                                <div class="fw-bold text-white" style="font-size: 1.35rem; line-height: 1.25;">{defesa_previa}</div>
+                            <div style="border-radius: 16px; padding: 0.9rem 0.25rem; background: rgba(11, 8, 18, 0.82); border: 1px solid rgba(168,85,247,0.25);">
+                                <div class="text-secondary fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em;">DEFESA</div>
+                                <div class="fw-bold text-white" style="font-size: 1.55rem; line-height: 1.25;">{defesa_previa}</div>
                             </div>
                         </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-
-        if erros_validacao:
-            for err in erros_validacao:
-                st.warning(err)
 
         st.write("")
         col_v4, col_esp4, col_fin = st.columns([1.2, 2.2, 1.8])
