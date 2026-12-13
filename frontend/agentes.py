@@ -7,6 +7,7 @@ def _resetar_campos_criacao():
     st.session_state.rascunho_ficha = {}
     st.session_state.novo_nome = ""
     st.session_state.novo_icone = ""
+    st.session_state.novo_icone_b64 = ""
     st.session_state.nova_origem = "Acadêmico"
     st.session_state.nova_classe = "Combatente"
     st.session_state.nova_trilha = ""
@@ -16,6 +17,13 @@ def _resetar_campos_criacao():
     st.session_state.novo_int = 1
     st.session_state.novo_pre = 1
     st.session_state.novo_vig = 1
+    st.session_state.novos_atributos = {
+        "agilidade": 1,
+        "forca": 1,
+        "intelecto": 1,
+        "presenca": 1,
+        "vigor": 1,
+    }
     st.session_state.pericias_origem_escolhidas = []
     st.session_state.habilidades_classe_escolhidas = []
 
@@ -81,11 +89,11 @@ def renderizar_hub_agentes():
                 icone_b64 = f.get("icone_base64", "")
                 iniciais = (nome[:2] if nome else "AG").upper()
 
-                avatar_html = (
-                    f'<img src="{icone_b64}" style="width:64px; height:64px; object-fit:cover; border-radius:50%; border:2px solid #a855f7; box-shadow: 0 0 14px rgba(168,85,247,0.45);" />'
-                    if icone_b64
-                    else f'<div style="width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#9333ea,#4c1d95); display:flex; align-items:center; justify-content:center; font-size:1.25rem; font-weight:800; color:#ffffff; border:2px solid #c084fc; margin:0 auto;">{iniciais}</div>'
-                )
+                if icone_b64:
+                    src_img = icone_b64 if icone_b64.startswith("data:image") else f"data:image/png;base64,{icone_b64}"
+                    avatar_html = f'<img src="{src_img}" style="width:64px; height:64px; object-fit:cover; border-radius:50%; border:2px solid #a855f7; box-shadow: 0 0 14px rgba(168,85,247,0.45);" />'
+                else:
+                    avatar_html = f'<div style="width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#9333ea,#4c1d95); display:flex; align-items:center; justify-content:center; font-size:1.25rem; font-weight:800; color:#ffffff; border:2px solid #c084fc; margin:0 auto;">{iniciais}</div>'
 
                 with st.container(border=True):
                     st.markdown(
@@ -122,6 +130,10 @@ def renderizar_hub_agentes():
                     with col_abrir:
                         if st.button("Abrir Ficha", key=f"hub_abrir_{ficha_id}", type="primary", use_container_width=True):
                             st.session_state.ficha_ativa_id = ficha_id
+                            st.session_state.confirmar_exclusao = False
+                            st.session_state.ultimo_roll_header = None
+                            st.session_state.ultimo_roll_pericia = None
+                            st.session_state.ultimo_roll_combate = None
                             st.session_state.modo_tela = "ficha"
                             st.rerun()
                     with col_excluir:
