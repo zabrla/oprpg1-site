@@ -35,20 +35,12 @@ else:
 
     renderizar_navbar_bootstrap(nome_exib)
 
-    with st.sidebar:
-        st.markdown(
-            f"""
-            <div class="bs-neon-card mb-3 text-center">
-                <span class="bs-pill-badge mb-2">CONTA ATIVA</span>
-                <h5 class="text-white fw-bold mb-1">{nome_exib}</h5>
-                <p class="text-secondary small mb-0">@{usuario.get("username", "")}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    col_agentes, col_criar, col_espaco, col_sair = st.columns([1.3, 1.5, 4.2, 1.2])
 
+    with col_agentes:
         if st.button(
             "🏠 Meus Agentes",
+            key="top_nav_agentes",
             type="primary" if st.session_state.modo_tela == "agentes" else "secondary",
             use_container_width=True,
         ):
@@ -56,8 +48,10 @@ else:
             st.session_state.modo_tela = "agentes"
             st.rerun()
 
+    with col_criar:
         if st.button(
             "➕ Criar Novo Agente",
+            key="top_nav_criar",
             type="primary" if st.session_state.modo_tela == "criar" else "secondary",
             use_container_width=True,
         ):
@@ -67,21 +61,15 @@ else:
             st.session_state.modo_tela = "criar"
             st.rerun()
 
-        st.markdown("---")
-        if st.button("🚪 Sair da Conta", type="secondary", use_container_width=True):
+    with col_sair:
+        if st.button("🚪 Sair", key="top_nav_sair", type="secondary", use_container_width=True):
             st.session_state.auth_token = None
             st.session_state.usuario_atual = None
             st.session_state.ficha_ativa_id = None
             st.session_state.modo_tela = "agentes"
             st.rerun()
 
-    if st.session_state.modo_tela in ("criar", "ficha"):
-        col_voltar, _ = st.columns([1.4, 5])
-        with col_voltar:
-            if st.button("← Voltar para Agentes", key="top_voltar_agentes", type="secondary", use_container_width=True):
-                st.session_state.ficha_ativa_id = None
-                st.session_state.modo_tela = "agentes"
-                st.rerun()
+    st.write("")
 
     if st.session_state.modo_tela == "ficha" and st.session_state.ficha_ativa_id:
         renderizar_ficha(st.session_state.ficha_ativa_id)

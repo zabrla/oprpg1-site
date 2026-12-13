@@ -32,9 +32,9 @@ def aplicar_tema_bootstrap():
                 background: transparent !important;
             }
 
-            section[data-testid="stSidebar"] {
-                background-color: rgba(15, 11, 26, 0.94) !important;
-                border-right: 1px solid var(--border-glow);
+            section[data-testid="stSidebar"],
+            div[data-testid="stSidebarCollapsedControl"] {
+                display: none !important;
             }
 
             h1, h2, h3, h4, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
@@ -133,7 +133,7 @@ def aplicar_tema_bootstrap():
                 border: 1px solid var(--border-glow);
                 border-radius: 999px;
                 padding: 0.65rem 1.4rem;
-                margin-bottom: 1.5rem;
+                margin-bottom: 1.25rem;
             }
 
             .bs-pill-badge {
