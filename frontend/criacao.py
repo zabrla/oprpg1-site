@@ -312,10 +312,10 @@ def renderizar_criacao():
         col_pts, col_previa = st.columns([1.2, 1.8], gap="medium")
 
         with col_pts:
-            with st.container(border=True):
+            with st.container(border=True, height=235):
                 st.markdown(
                     f"""
-                    <div style="display: flex; flex-direction: column; justify-content: space-between; height: 118px; margin-bottom: 0.65rem;">
+                    <div style="display: flex; flex-direction: column; justify-content: space-between; height: 124px; margin-bottom: 0.75rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <div>
                                 <div class="text-secondary small fw-semibold">Pontos Disponíveis</div>
@@ -349,30 +349,30 @@ def renderizar_criacao():
             san_previa = classe_obj["san_base"]
             defesa_previa = 10 + valores_atuais["agilidade"]
 
-            with st.container(border=True):
+            with st.container(border=True, height=235):
                 st.markdown(
                     f"""
-                    <div style="display: flex; flex-direction: column; justify-content: space-between; height: 174px;">
+                    <div style="display: flex; flex-direction: column; justify-content: space-between; height: 186px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
                             <span class="text-white fw-bold small text-truncate">Prévia Inicial • {st.session_state.novo_nome}</span>
                             <span class="bs-pill-badge" style="flex-shrink: 0;">{st.session_state.nova_classe} • {st.session_state.nova_origem}</span>
                         </div>
-                        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; flex: 1; margin-top: 0.75rem;">
+                        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; height: 138px;">
                             <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px; background: rgba(11, 8, 18, 0.82); border: 1px solid rgba(168,85,247,0.25);">
-                                <div class="text-secondary fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em; margin-bottom: 0.25rem;">PV</div>
-                                <div class="fw-bold text-white" style="font-size: 1.6rem; line-height: 1;">{pv_previa}</div>
+                                <div class="text-secondary fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05em; margin-bottom: 0.3rem;">PV</div>
+                                <div class="fw-bold text-white" style="font-size: 1.7rem; line-height: 1;">{pv_previa}</div>
                             </div>
                             <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px; background: rgba(11, 8, 18, 0.82); border: 1px solid rgba(168,85,247,0.25);">
-                                <div class="text-secondary fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em; margin-bottom: 0.25rem;">PE</div>
-                                <div class="fw-bold text-white" style="font-size: 1.6rem; line-height: 1;">{pe_previa}</div>
+                                <div class="text-secondary fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05em; margin-bottom: 0.3rem;">PE</div>
+                                <div class="fw-bold text-white" style="font-size: 1.7rem; line-height: 1;">{pe_previa}</div>
                             </div>
                             <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px; background: rgba(11, 8, 18, 0.82); border: 1px solid rgba(168,85,247,0.25);">
-                                <div class="text-secondary fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em; margin-bottom: 0.25rem;">SAN</div>
-                                <div class="fw-bold text-white" style="font-size: 1.6rem; line-height: 1;">{san_previa}</div>
+                                <div class="text-secondary fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05em; margin-bottom: 0.3rem;">SAN</div>
+                                <div class="fw-bold text-white" style="font-size: 1.7rem; line-height: 1;">{san_previa}</div>
                             </div>
                             <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px; background: rgba(11, 8, 18, 0.82); border: 1px solid rgba(168,85,247,0.25);">
-                                <div class="text-secondary fw-bold" style="font-size: 0.7rem; letter-spacing: 0.05em; margin-bottom: 0.25rem;">DEFESA</div>
-                                <div class="fw-bold text-white" style="font-size: 1.6rem; line-height: 1;">{defesa_previa}</div>
+                                <div class="text-secondary fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05em; margin-bottom: 0.3rem;">DEFESA</div>
+                                <div class="fw-bold text-white" style="font-size: 1.7rem; line-height: 1;">{defesa_previa}</div>
                             </div>
                         </div>
                     </div>
