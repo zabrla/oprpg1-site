@@ -46,7 +46,7 @@ def renderizar_tela_login():
                                     st.session_state.auth_token = dados_user["token"]
                                     st.session_state.usuario_atual = dados_user
                                     st.session_state.ficha_ativa_id = None
-                                    st.session_state.modo_tela = "criar"
+                                    st.session_state.modo_tela = "agentes"
                                     st.rerun()
                                 else:
                                     st.error(res.json().get("erro", "Falha ao realizar login."))
@@ -77,7 +77,7 @@ def renderizar_tela_login():
                                     st.session_state.auth_token = dados_user["token"]
                                     st.session_state.usuario_atual = dados_user
                                     st.session_state.ficha_ativa_id = None
-                                    st.session_state.modo_tela = "criar"
+                                    st.session_state.modo_tela = "agentes"
                                     st.rerun()
                                 else:
                                     st.error(res.json().get("erro", "Erro ao criar conta."))
