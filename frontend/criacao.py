@@ -139,12 +139,12 @@ def renderizar_criacao():
                     f"""
                     <span class="bs-pill-badge mb-2">ORIGEM SELECIONADA</span>
                     <h3 class="text-white fw-bold mt-2 mb-2">{origem_sel}</h3>
-                    <p class="text-secondary small mb-3">{dados_origem["descricao"]}</p>
+                    <p class="text-secondary small mb-3" style="min-height: 3.6rem;">{dados_origem["descricao"]}</p>
                     <div class="mb-3">
                         <div class="text-white fw-bold small mb-2">Perícias Treinadas</div>
                         <div>{pericias_badges}</div>
                     </div>
-                    <div class="rounded-4 p-3" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.25);">
+                    <div class="rounded-4 p-3" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.25); min-height: 6.5rem;">
                         <div class="text-uppercase fw-bold small mb-1" style="color: #c084fc;">
                             Poder: {dados_origem["poder"]}
                         </div>
@@ -182,34 +182,37 @@ def renderizar_criacao():
                     with st.container(border=True):
                         st.markdown(
                             f"""
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h4 class="text-white fw-bold mb-0">{nome_classe}</h4>
-                                <span class="bs-pill-badge">{badge_status}</span>
-                            </div>
-                            <p class="text-secondary small mb-3">{info_classe["descricao"]}</p>
-                            <div class="d-flex justify-content-between text-center rounded-4 p-2 mb-3" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="flex-fill">
-                                    <div class="text-secondary" style="font-size:0.7rem;">PV INICIAL</div>
-                                    <div class="fw-bold text-white small">{info_classe["pv_base"]} + VIG</div>
+                            <div style="display: flex; flex-direction: column; height: 390px;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h4 class="text-white fw-bold mb-0">{nome_classe}</h4>
+                                    <span class="bs-pill-badge">{badge_status}</span>
                                 </div>
-                                <div class="flex-fill border-start border-end" style="border-color: rgba(168,85,247,0.2) !important;">
-                                    <div class="text-secondary" style="font-size:0.7rem;">PE INICIAL</div>
-                                    <div class="fw-bold text-white small">{info_classe["pe_base"]} + PRE</div>
+                                <p class="text-secondary small mb-3" style="height: 3.4rem; overflow: hidden;">{info_classe["descricao"]}</p>
+                                <div style="display: flex; justify-content: space-between; text-align: center; border-radius: 14px; padding: 0.55rem 0.4rem; margin-bottom: 0.75rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                    <div style="flex: 1;">
+                                        <div class="text-secondary" style="font-size:0.68rem;">PV INICIAL</div>
+                                        <div class="fw-bold text-white small">{info_classe["pv_base"]} + VIG</div>
+                                    </div>
+                                    <div style="flex: 1; border-left: 1px solid rgba(168,85,247,0.2); border-right: 1px solid rgba(168,85,247,0.2);">
+                                        <div class="text-secondary" style="font-size:0.68rem;">PE INICIAL</div>
+                                        <div class="fw-bold text-white small">{info_classe["pe_base"]} + PRE</div>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div class="text-secondary" style="font-size:0.68rem;">SAN INICIAL</div>
+                                        <div class="fw-bold text-white small">{info_classe["san_base"]}</div>
+                                    </div>
                                 </div>
-                                <div class="flex-fill">
-                                    <div class="text-secondary" style="font-size:0.7rem;">SAN INICIAL</div>
-                                    <div class="fw-bold text-white small">{info_classe["san_base"]}</div>
+                                <div class="text-secondary small mb-2" style="height: 2.5rem; overflow: hidden;">
+                                    <strong class="text-white">Proficiências:</strong> {info_classe["proficiencias"]}
                                 </div>
-                            </div>
-                            <div class="text-secondary small mb-2">
-                                <strong class="text-white">Proficiências:</strong> {info_classe["proficiencias"]}
-                            </div>
-                            <div class="rounded-4 p-3 mb-2" style="background: rgba(11, 8, 18, 0.65); border: 1px solid rgba(168,85,247,0.18);">
-                                {habilidades_html}
+                                <div style="flex: 1; overflow-y: auto; border-radius: 14px; padding: 0.75rem; background: rgba(11, 8, 18, 0.65); border: 1px solid rgba(168,85,247,0.18);">
+                                    {habilidades_html}
+                                </div>
                             </div>
                             """,
                             unsafe_allow_html=True,
                         )
+                        st.write("")
                         if selecionada:
                             st.button(
                                 "Classe Selecionada",
@@ -259,7 +262,7 @@ def renderizar_criacao():
                         <div class="text-center mb-2">
                             <span class="bs-pill-badge mb-1">{sigla}</span>
                             <div class="text-white fw-bold mt-1">{titulo_attr}</div>
-                            <div class="text-secondary" style="font-size: 0.75rem; min-height: 2.2rem;">{desc_attr}</div>
+                            <div class="text-secondary" style="font-size: 0.75rem; height: 2.3rem; display: flex; align-items: center; justify-content: center;">{desc_attr}</div>
                         </div>
                         """,
                         unsafe_allow_html=True,
@@ -297,12 +300,12 @@ def renderizar_criacao():
             with st.container(border=True):
                 st.markdown(
                     f"""
-                    <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div style="display: flex; justify-content: space-between; align-items: center; height: 74px;">
                         <div>
                             <div class="text-secondary small fw-semibold">Pontos Disponíveis</div>
                             <div class="bs-stat-number">{pontos_restantes}</div>
                         </div>
-                        <div class="text-secondary small text-end" style="max-width: 170px;">
+                        <div class="text-secondary small text-end" style="max-width: 175px;">
                             Base 1 em tudo + 4 pontos (máx. 3; até um 0).
                         </div>
                     </div>
@@ -329,32 +332,26 @@ def renderizar_criacao():
             with st.container(border=True):
                 st.markdown(
                     f"""
-                    <div class="text-secondary small fw-semibold mb-2">
-                        Prévia Inicial • {st.session_state.novo_nome} ({st.session_state.nova_classe} / {st.session_state.nova_origem})
-                    </div>
-                    <div class="row g-2 text-center">
-                        <div class="col-3">
-                            <div class="rounded-4 p-2" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="text-secondary" style="font-size:0.7rem;">PV</div>
-                                <div class="fw-bold text-white fs-5">{pv_previa}</div>
-                            </div>
+                    <div style="display: flex; flex-direction: column; justify-content: space-between; height: 118px;">
+                        <div class="text-secondary small fw-semibold text-truncate">
+                            Prévia Inicial • {st.session_state.novo_nome} ({st.session_state.nova_classe} / {st.session_state.nova_origem})
                         </div>
-                        <div class="col-3">
-                            <div class="rounded-4 p-2" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="text-secondary" style="font-size:0.7rem;">PE</div>
-                                <div class="fw-bold text-white fs-5">{pe_previa}</div>
+                        <div style="display: flex; gap: 0.65rem; text-align: center; align-items: stretch;">
+                            <div style="flex: 1; border-radius: 14px; padding: 0.65rem 0.25rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">PV</div>
+                                <div class="fw-bold text-white" style="font-size: 1.35rem; line-height: 1.25;">{pv_previa}</div>
                             </div>
-                        </div>
-                        <div class="col-3">
-                            <div class="rounded-4 p-2" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="text-secondary" style="font-size:0.7rem;">SAN</div>
-                                <div class="fw-bold text-white fs-5">{san_previa}</div>
+                            <div style="flex: 1; border-radius: 14px; padding: 0.65rem 0.25rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">PE</div>
+                                <div class="fw-bold text-white" style="font-size: 1.35rem; line-height: 1.25;">{pe_previa}</div>
                             </div>
-                        </div>
-                        <div class="col-3">
-                            <div class="rounded-4 p-2" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
-                                <div class="text-secondary" style="font-size:0.7rem;">DEFESA</div>
-                                <div class="fw-bold text-white fs-5">{defesa_previa}</div>
+                            <div style="flex: 1; border-radius: 14px; padding: 0.65rem 0.25rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">SAN</div>
+                                <div class="fw-bold text-white" style="font-size: 1.35rem; line-height: 1.25;">{san_previa}</div>
+                            </div>
+                            <div style="flex: 1; border-radius: 14px; padding: 0.65rem 0.25rem; background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">DEFESA</div>
+                                <div class="fw-bold text-white" style="font-size: 1.35rem; line-height: 1.25;">{defesa_previa}</div>
                             </div>
                         </div>
                     </div>

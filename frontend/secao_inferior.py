@@ -1,11 +1,4 @@
-import os
-import sys
 import streamlit as st
-
-DIRETORIO_ATUAL = os.path.dirname(os.path.abspath(__file__))
-if DIRETORIO_ATUAL not in sys.path:
-    sys.path.insert(0, DIRETORIO_ATUAL)
-
 from abas.habilidades import renderizar_aba_habilidades
 from abas.rituais import renderizar_aba_rituais
 from abas.inventario import renderizar_aba_inventario, formatar_lista_mods
@@ -16,7 +9,7 @@ def renderizar_secao_inferior(ficha):
     ficha_id = ficha["id"]
 
     abas = ["Habilidades", "Rituais", "Inventário", "Sobre", "Notas"]
-    cols_btn = st.columns(5)
+    cols_btn = st.columns(5, gap="small")
 
     for idx, nome_aba in enumerate(abas):
         ativa = st.session_state.aba_inferior == nome_aba
@@ -24,7 +17,7 @@ def renderizar_secao_inferior(ficha):
             nome_aba,
             key=f"nav_inf_{ficha_id}_{nome_aba}",
             type="primary" if ativa else "secondary",
-            use_container_width=True
+            use_container_width=True,
         ):
             st.session_state.aba_inferior = nome_aba
             st.rerun()
