@@ -130,7 +130,7 @@ def renderizar_hub_agentes():
 
                         col_abrir, col_excluir = st.columns([3, 1])
                         with col_abrir:
-                            if st.button("📂 Abrir Ficha", key=f"hub_abrir_{ficha_id}", type="primary", use_container_width=True):
+                            if st.button("Abrir Ficha", key=f"hub_abrir_{ficha_id}", type="primary", use_container_width=True):
                                 st.session_state.ficha_ativa_id = ficha_id
                                 st.session_state.modo_tela = "ficha"
                                 st.rerun()
