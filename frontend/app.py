@@ -13,18 +13,31 @@ st.set_page_config(
 
 aplicar_tema_bootstrap()
 
-if "auth_token" not in st.session_state:
-    st.session_state.auth_token = None
-if "usuario_atual" not in st.session_state:
-    st.session_state.usuario_atual = None
-if "ficha_ativa_id" not in st.session_state:
-    st.session_state.ficha_ativa_id = None
-if "modo_tela" not in st.session_state:
-    st.session_state.modo_tela = "agentes"
-if "etapa_criacao" not in st.session_state:
-    st.session_state.etapa_criacao = 1
-if "rascunho_ficha" not in st.session_state:
-    st.session_state.rascunho_ficha = {}
+defaults_sessao = {
+    "auth_token": None,
+    "usuario_atual": None,
+    "ficha_ativa_id": None,
+    "modo_tela": "agentes",
+    "etapa_criacao": 1,
+    "rascunho_ficha": {},
+    "novo_nome": "",
+    "novo_icone": "",
+    "nova_origem": "Acadêmico",
+    "nova_classe": "Combatente",
+    "nova_trilha": "",
+    "novo_nex": 5,
+    "novo_agi": 1,
+    "novo_for": 1,
+    "novo_int": 1,
+    "novo_pre": 1,
+    "novo_vig": 1,
+    "pericias_origem_escolhidas": [],
+    "habilidades_classe_escolhidas": [],
+}
+
+for chave, valor_padrao in defaults_sessao.items():
+    if chave not in st.session_state:
+        st.session_state[chave] = valor_padrao
 
 if not st.session_state.auth_token or not st.session_state.usuario_atual:
     renderizar_tela_login()

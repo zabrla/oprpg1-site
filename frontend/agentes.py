@@ -1,6 +1,24 @@
 import streamlit as st
 from api_client import API_BASE, api_get, api_delete
 
+def _resetar_campos_criacao():
+    st.session_state.ficha_ativa_id = None
+    st.session_state.etapa_criacao = 1
+    st.session_state.rascunho_ficha = {}
+    st.session_state.novo_nome = ""
+    st.session_state.novo_icone = ""
+    st.session_state.nova_origem = "Acadêmico"
+    st.session_state.nova_classe = "Combatente"
+    st.session_state.nova_trilha = ""
+    st.session_state.novo_nex = 5
+    st.session_state.novo_agi = 1
+    st.session_state.novo_for = 1
+    st.session_state.novo_int = 1
+    st.session_state.novo_pre = 1
+    st.session_state.novo_vig = 1
+    st.session_state.pericias_origem_escolhidas = []
+    st.session_state.habilidades_classe_escolhidas = []
+
 def renderizar_hub_agentes():
     col_titulo, col_acao = st.columns([4.5, 1.5], vertical_alignment="center")
     with col_titulo:
@@ -20,9 +38,7 @@ def renderizar_hub_agentes():
         )
     with col_acao:
         if st.button("Criar Novo Agente", key="hub_btn_criar_novo", type="primary", use_container_width=True):
-            st.session_state.ficha_ativa_id = None
-            st.session_state.etapa_criacao = 1
-            st.session_state.rascunho_ficha = {}
+            _resetar_campos_criacao()
             st.session_state.modo_tela = "criar"
             st.rerun()
 
