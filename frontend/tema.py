@@ -243,38 +243,46 @@ def aplicar_tema_bootstrap():
                 backdrop-filter: blur(14px) !important;
                 border: 1px solid rgba(168, 85, 247, 0.32) !important;
                 border-radius: 999px !important;
-                padding: 0.65rem 1.6rem !important;
+                padding: 0.65rem 1.5rem !important;
                 margin-bottom: 1.5rem !important;
                 box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(147, 51, 234, 0.14) !important;
             }
 
             .st-key-header_ordem_manager div[data-testid="stHorizontalBlock"] {
                 align-items: center !important;
+                gap: 0.75rem !important;
             }
 
-            .st-key-header_ordem_manager div[data-testid="column"] {
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: center !important;
-            }
-
-            .st-key-header_ordem_manager div[data-testid="stMarkdownContainer"] p {
-                margin-bottom: 0 !important;
-            }
-
-            .st-key-header_ordem_manager div[data-testid="stButton"] {
-                margin-bottom: 0 !important;
-            }
-
-            .st-key-header_ordem_manager button {
-                height: 42px !important;
-                min-height: 42px !important;
+            .st-key-header_ordem_manager div[data-testid="column"],
+            .st-key-header_ordem_manager div[data-testid="stVerticalBlock"],
+            .st-key-header_ordem_manager div[data-testid="element-container"] {
+                margin: 0 !important;
                 padding-top: 0 !important;
                 padding-bottom: 0 !important;
                 display: flex !important;
+                justify-content: center !important;
+            }
+
+            .st-key-header_ordem_manager div[data-testid="stMarkdownContainer"] {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .st-key-header_ordem_manager div[data-testid="stMarkdownContainer"] p {
+                margin: 0 !important;
+                line-height: 1 !important;
+            }
+
+            .st-key-header_ordem_manager button {
+                height: 44px !important;
+                min-height: 44px !important;
+                max-height: 44px !important;
+                padding: 0 1.25rem !important;
+                margin: 0 !important;
+                display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-                margin: 0 !important;
+                line-height: 1 !important;
             }
         </style>
         """,
@@ -305,7 +313,7 @@ def renderizar_navbar_bootstrap(usuario_nome=None):
         with col_brand:
             st.markdown(
                 """
-                <div style="display: flex; align-items: center; gap: 0.85rem; height: 42px;">
+                <div style="display: flex; align-items: center; gap: 0.85rem; height: 44px; margin: 0;">
                     <span class="fw-bold fs-4 text-white" style="line-height: 1; letter-spacing: 0.02em;">ORDEM <span style="color:#a855f7;">MANAGER</span></span>
                     <span class="d-none d-lg-inline text-secondary small" style="line-height: 1;">Arquivo Confidencial &amp; Fichas</span>
                 </div>
@@ -325,10 +333,10 @@ def renderizar_navbar_bootstrap(usuario_nome=None):
         with col_user:
             st.markdown(
                 f"""
-                <div style="display: flex; align-items: center; justify-content: center; height: 42px;">
-                    <span class="badge rounded-pill px-3" style="background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #f3e8ff; font-size: 0.9rem; height: 42px; display: inline-flex; align-items: center; justify-content: center; width: 100%;">
+                <div style="display: flex; align-items: center; justify-content: center; height: 44px; margin: 0;">
+                    <div style="background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #f3e8ff; font-size: 0.92rem; font-weight: 700; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; width: 100%; line-height: 1;">
                         Agente: {usuario_nome}
-                    </span>
+                    </div>
                 </div>
                 """,
                 unsafe_allow_html=True,
