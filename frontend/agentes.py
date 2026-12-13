@@ -72,6 +72,8 @@ def renderizar_hub_agentes():
                         )
                         if st.button("➕ Criar Agente", key="hub_btn_criar_novo", type="primary", use_container_width=True):
                             st.session_state.ficha_ativa_id = None
+                            st.session_state.etapa_criacao = 1
+                            st.session_state.rascunho_ficha = {}
                             st.session_state.modo_tela = "criar"
                             st.rerun()
                 else:

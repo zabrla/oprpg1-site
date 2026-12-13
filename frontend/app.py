@@ -22,6 +22,10 @@ if "ficha_ativa_id" not in st.session_state:
     st.session_state.ficha_ativa_id = None
 if "modo_tela" not in st.session_state:
     st.session_state.modo_tela = "agentes"
+if "etapa_criacao" not in st.session_state:
+    st.session_state.etapa_criacao = 1
+if "rascunho_ficha" not in st.session_state:
+    st.session_state.rascunho_ficha = {}
 
 if not st.session_state.auth_token or not st.session_state.usuario_atual:
     renderizar_tela_login()
@@ -58,6 +62,8 @@ else:
             use_container_width=True,
         ):
             st.session_state.ficha_ativa_id = None
+            st.session_state.etapa_criacao = 1
+            st.session_state.rascunho_ficha = {}
             st.session_state.modo_tela = "criar"
             st.rerun()
 
