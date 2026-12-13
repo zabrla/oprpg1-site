@@ -3,6 +3,11 @@ from dados import API_BASE, ELEMENTOS_RITUAIS, CIRCULOS_RITUAIS
 from api_client import api_patch
 from catalogo_rituais import CATALOGO_RITUAIS
 
+def _limpar_filtros_rituais(ficha_id):
+    st.session_state[f"pills_rit_elem_{ficha_id}"] = []
+    st.session_state[f"pills_rit_circ_{ficha_id}"] = []
+    st.session_state[f"busca_rit_{ficha_id}"] = ""
+
 def renderizar_aba_rituais(ficha):
     ficha_id = ficha["id"]
     ficha_url = f"{API_BASE}{ficha_id}/"
@@ -58,11 +63,14 @@ def renderizar_aba_rituais(ficha):
                         label_visibility="collapsed",
                     ).strip().lower()
                 with c_limpar:
-                    if st.button("Limpar", key=f"limpar_rit_{ficha_id}", type="secondary", use_container_width=True):
-                        st.session_state[f"pills_rit_elem_{ficha_id}"] = []
-                        st.session_state[f"pills_rit_circ_{ficha_id}"] = []
-                        st.session_state[f"busca_rit_{ficha_id}"] = ""
-                        st.rerun()
+                    st.button(
+                        "Limpar",
+                        key=f"limpar_rit_{ficha_id}",
+                        type="secondary",
+                        use_container_width=True,
+                        on_click=_limpar_filtros_rituais,
+                        args=(ficha_id,),
+                    )
 
                 elementos_marcados = st.pills(
                     "Elemento",

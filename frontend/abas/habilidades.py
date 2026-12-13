@@ -16,6 +16,11 @@ GRUPOS_HABILIDADE = [
     "Origem",
 ]
 
+def _limpar_filtros_habilidades(ficha_id):
+    st.session_state[f"pills_hab_cat_{ficha_id}"] = []
+    st.session_state[f"pills_hab_grp_{ficha_id}"] = []
+    st.session_state[f"busca_hab_{ficha_id}"] = ""
+
 def renderizar_aba_habilidades(ficha):
     ficha_id = ficha["id"]
     ficha_url = f"{API_BASE}{ficha_id}/"
@@ -71,11 +76,14 @@ def renderizar_aba_habilidades(ficha):
                         label_visibility="collapsed",
                     ).strip().lower()
                 with c_limpar:
-                    if st.button("Limpar", key=f"limpar_hab_{ficha_id}", type="secondary", use_container_width=True):
-                        st.session_state[f"pills_hab_cat_{ficha_id}"] = []
-                        st.session_state[f"pills_hab_grp_{ficha_id}"] = []
-                        st.session_state[f"busca_hab_{ficha_id}"] = ""
-                        st.rerun()
+                    st.button(
+                        "Limpar",
+                        key=f"limpar_hab_{ficha_id}",
+                        type="secondary",
+                        use_container_width=True,
+                        on_click=_limpar_filtros_habilidades,
+                        args=(ficha_id,),
+                    )
 
                 categorias_marcadas = st.pills(
                     "Categoria",
