@@ -24,16 +24,15 @@ def renderizar_secao_inferior(ficha):
 
     st.write("")
 
-    with st.container(border=True):
-        aba_atual = st.session_state.aba_inferior
+    aba_atual = st.session_state.aba_inferior
 
-        if aba_atual == "Habilidades":
-            renderizar_aba_habilidades(ficha)
-        elif aba_atual == "Rituais":
-            renderizar_aba_rituais(ficha)
-        elif aba_atual == "Inventário":
-            renderizar_aba_inventario(ficha)
-        elif aba_atual == "Sobre":
-            renderizar_aba_sobre(ficha)
-        elif aba_atual == "Notas":
-            renderizar_aba_notas(ficha)
+    if aba_atual == "Habilidades":
+        renderizar_aba_habilidades(ficha)
+    elif aba_atual == "Rituais":
+        renderizar_aba_rituais(ficha)
+    elif aba_atual == "Inventário":
+        renderizar_aba_inventario(ficha)
+    elif aba_atual == "Sobre":
+        renderizar_aba_sobre(ficha)
+    elif aba_atual == "Notas":
+        renderizar_aba_notas(ficha)
