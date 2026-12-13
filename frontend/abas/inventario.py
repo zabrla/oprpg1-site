@@ -100,14 +100,7 @@ def renderizar_aba_inventario(ficha):
             st.write("")
 
             if st.session_state[chave_modo_inv] == "adicionar":
-                chave_tipos = f"sel_inv_tipos_{ficha_id}"
-                chave_comb_auto = f"sel_inv_comb_auto_{ficha_id}"
-                if chave_tipos not in st.session_state:
-                    st.session_state[chave_tipos] = []
-                if chave_comb_auto not in st.session_state:
-                    st.session_state[chave_comb_auto] = False
-
-                c_busca, c_limpar = st.columns([3.2, 1.3], vertical_alignment="center")
+                c_busca, c_limpar = st.columns([3.4, 1.1], vertical_alignment="center")
                 with c_busca:
                     busca_inv = st.text_input(
                         "Buscar item",
@@ -117,39 +110,22 @@ def renderizar_aba_inventario(ficha):
                     ).strip().lower()
                 with c_limpar:
                     if st.button("Limpar", key=f"limpar_inv_{ficha_id}", type="secondary", use_container_width=True):
-                        st.session_state[chave_tipos] = []
+                        st.session_state[f"pills_inv_tipo_{ficha_id}"] = []
                         st.session_state[f"busca_inv_{ficha_id}"] = ""
                         st.rerun()
 
-                st.caption("Filtrar por Tipo")
-                for i in range(0, len(TIPOS_ITEM), 3):
-                    cols_t = st.columns(3, gap="small")
-                    for col_t, tipo_nome in zip(cols_t, TIPOS_ITEM[i:i + 3]):
-                        ativo = tipo_nome in st.session_state[chave_tipos]
-                        if col_t.button(
-                            tipo_nome,
-                            key=f"pill_inv_tipo_{ficha_id}_{tipo_nome}",
-                            type="primary" if ativo else "secondary",
-                            use_container_width=True,
-                        ):
-                            if ativo:
-                                st.session_state[chave_tipos].remove(tipo_nome)
-                            else:
-                                st.session_state[chave_tipos].append(tipo_nome)
-                            st.rerun()
+                tipos_marcados = st.pills(
+                    "Tipo de Equipamento",
+                    TIPOS_ITEM,
+                    selection_mode="multi",
+                    key=f"pills_inv_tipo_{ficha_id}",
+                )
 
-                comb_ativo = st.session_state[chave_comb_auto]
-                if st.button(
-                    "Ativar na Coluna de Combate ao Adicionar",
-                    key=f"pill_cat_combate_{ficha_id}",
-                    type="primary" if comb_ativo else "secondary",
-                    use_container_width=True,
-                ):
-                    st.session_state[chave_comb_auto] = not comb_ativo
-                    st.rerun()
-
-                tipos_marcados = st.session_state[chave_tipos]
-                ativar_combate_cat = st.session_state[chave_comb_auto]
+                ativar_combate_cat = st.toggle(
+                    "Ativar na coluna de Combate ao adicionar",
+                    value=False,
+                    key=f"tgl_cat_combate_{ficha_id}",
+                )
 
                 st.write("")
 
@@ -159,7 +135,7 @@ def renderizar_aba_inventario(ficha):
                     st.markdown(
                         """
                         <div class="rounded-4 p-3 text-center" style="background: rgba(11, 8, 18, 0.72); border: 1px dashed rgba(168,85,247,0.3);">
-                            <div class="text-secondary small">Selecione um tipo acima ou digite na busca para listar os equipamentos.</div>
+                            <div class="text-secondary small">Selecione uma pílula acima ou digite na busca para listar os equipamentos.</div>
                         </div>
                         """,
                         unsafe_allow_html=True,

@@ -49,14 +49,7 @@ def renderizar_aba_rituais(ficha):
             st.write("")
 
             if st.session_state[chave_modo_rit] == "adicionar":
-                chave_elems = f"sel_rit_elems_{ficha_id}"
-                chave_circs = f"sel_rit_circs_{ficha_id}"
-                if chave_elems not in st.session_state:
-                    st.session_state[chave_elems] = []
-                if chave_circs not in st.session_state:
-                    st.session_state[chave_circs] = []
-
-                c_busca, c_limpar = st.columns([3.2, 1.3], vertical_alignment="center")
+                c_busca, c_limpar = st.columns([3.4, 1.1], vertical_alignment="center")
                 with c_busca:
                     busca_rit = st.text_input(
                         "Buscar ritual",
@@ -66,47 +59,24 @@ def renderizar_aba_rituais(ficha):
                     ).strip().lower()
                 with c_limpar:
                     if st.button("Limpar", key=f"limpar_rit_{ficha_id}", type="secondary", use_container_width=True):
-                        st.session_state[chave_elems] = []
-                        st.session_state[chave_circs] = []
+                        st.session_state[f"pills_rit_elem_{ficha_id}"] = []
+                        st.session_state[f"pills_rit_circ_{ficha_id}"] = []
                         st.session_state[f"busca_rit_{ficha_id}"] = ""
                         st.rerun()
 
-                st.caption("Elemento")
-                for i in range(0, len(ELEMENTOS_RITUAIS), 3):
-                    cols_e = st.columns(3, gap="small")
-                    for col_e, elem_nome in zip(cols_e, ELEMENTOS_RITUAIS[i:i + 3]):
-                        ativo = elem_nome in st.session_state[chave_elems]
-                        if col_e.button(
-                            elem_nome,
-                            key=f"pill_rit_elem_{ficha_id}_{elem_nome}",
-                            type="primary" if ativo else "secondary",
-                            use_container_width=True,
-                        ):
-                            if ativo:
-                                st.session_state[chave_elems].remove(elem_nome)
-                            else:
-                                st.session_state[chave_elems].append(elem_nome)
-                            st.rerun()
+                elementos_marcados = st.pills(
+                    "Elemento",
+                    ELEMENTOS_RITUAIS,
+                    selection_mode="multi",
+                    key=f"pills_rit_elem_{ficha_id}",
+                )
 
-                st.caption("Círculo")
-                for i in range(0, len(CIRCULOS_RITUAIS), 2):
-                    cols_c = st.columns(2, gap="small")
-                    for col_c, circ_nome in zip(cols_c, CIRCULOS_RITUAIS[i:i + 2]):
-                        ativo = circ_nome in st.session_state[chave_circs]
-                        if col_c.button(
-                            circ_nome,
-                            key=f"pill_rit_circ_{ficha_id}_{circ_nome}",
-                            type="primary" if ativo else "secondary",
-                            use_container_width=True,
-                        ):
-                            if ativo:
-                                st.session_state[chave_circs].remove(circ_nome)
-                            else:
-                                st.session_state[chave_circs].append(circ_nome)
-                            st.rerun()
-
-                elementos_marcados = st.session_state[chave_elems]
-                circulos_marcados = st.session_state[chave_circs]
+                circulos_marcados = st.pills(
+                    "Círculo",
+                    CIRCULOS_RITUAIS,
+                    selection_mode="multi",
+                    key=f"pills_rit_circ_{ficha_id}",
+                )
 
                 st.write("")
 
@@ -114,7 +84,7 @@ def renderizar_aba_rituais(ficha):
                     st.markdown(
                         """
                         <div class="rounded-4 p-3 text-center" style="background: rgba(11, 8, 18, 0.72); border: 1px dashed rgba(168,85,247,0.3);">
-                            <div class="text-secondary small">Selecione um elemento/círculo acima ou digite na busca para listar os rituais.</div>
+                            <div class="text-secondary small">Selecione uma pílula acima ou digite na busca para listar os rituais.</div>
                         </div>
                         """,
                         unsafe_allow_html=True,

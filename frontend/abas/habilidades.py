@@ -62,14 +62,7 @@ def renderizar_aba_habilidades(ficha):
             st.write("")
 
             if st.session_state[chave_modo_hab] == "adicionar":
-                chave_cats = f"sel_hab_cats_{ficha_id}"
-                chave_grps = f"sel_hab_grps_{ficha_id}"
-                if chave_cats not in st.session_state:
-                    st.session_state[chave_cats] = []
-                if chave_grps not in st.session_state:
-                    st.session_state[chave_grps] = []
-
-                c_busca, c_limpar = st.columns([3.2, 1.3], vertical_alignment="center")
+                c_busca, c_limpar = st.columns([3.4, 1.1], vertical_alignment="center")
                 with c_busca:
                     busca_hab = st.text_input(
                         "Buscar habilidade",
@@ -79,47 +72,24 @@ def renderizar_aba_habilidades(ficha):
                     ).strip().lower()
                 with c_limpar:
                     if st.button("Limpar", key=f"limpar_hab_{ficha_id}", type="secondary", use_container_width=True):
-                        st.session_state[chave_cats] = []
-                        st.session_state[chave_grps] = []
+                        st.session_state[f"pills_hab_cat_{ficha_id}"] = []
+                        st.session_state[f"pills_hab_grp_{ficha_id}"] = []
                         st.session_state[f"busca_hab_{ficha_id}"] = ""
                         st.rerun()
 
-                st.caption("Categoria")
-                for i in range(0, len(CATEGORIAS_HABILIDADE), 2):
-                    cols_cat = st.columns(2, gap="small")
-                    for col_c, cat_nome in zip(cols_cat, CATEGORIAS_HABILIDADE[i:i + 2]):
-                        ativo = cat_nome in st.session_state[chave_cats]
-                        if col_c.button(
-                            cat_nome,
-                            key=f"pill_hab_cat_{ficha_id}_{cat_nome}",
-                            type="primary" if ativo else "secondary",
-                            use_container_width=True,
-                        ):
-                            if ativo:
-                                st.session_state[chave_cats].remove(cat_nome)
-                            else:
-                                st.session_state[chave_cats].append(cat_nome)
-                            st.rerun()
+                categorias_marcadas = st.pills(
+                    "Categoria",
+                    CATEGORIAS_HABILIDADE,
+                    selection_mode="multi",
+                    key=f"pills_hab_cat_{ficha_id}",
+                )
 
-                st.caption("Classe / Elemento / Origem")
-                for i in range(0, len(GRUPOS_HABILIDADE), 3):
-                    cols_grp = st.columns(3, gap="small")
-                    for col_g, grp_nome in zip(cols_grp, GRUPOS_HABILIDADE[i:i + 3]):
-                        ativo = grp_nome in st.session_state[chave_grps]
-                        if col_g.button(
-                            grp_nome,
-                            key=f"pill_hab_grp_{ficha_id}_{grp_nome}",
-                            type="primary" if ativo else "secondary",
-                            use_container_width=True,
-                        ):
-                            if ativo:
-                                st.session_state[chave_grps].remove(grp_nome)
-                            else:
-                                st.session_state[chave_grps].append(grp_nome)
-                            st.rerun()
-
-                categorias_marcadas = st.session_state[chave_cats]
-                grupos_marcados = st.session_state[chave_grps]
+                grupos_marcados = st.pills(
+                    "Classe / Elemento / Origem",
+                    GRUPOS_HABILIDADE,
+                    selection_mode="multi",
+                    key=f"pills_hab_grp_{ficha_id}",
+                )
 
                 st.write("")
 
@@ -127,7 +97,7 @@ def renderizar_aba_habilidades(ficha):
                     st.markdown(
                         """
                         <div class="rounded-4 p-3 text-center" style="background: rgba(11, 8, 18, 0.72); border: 1px dashed rgba(168,85,247,0.3);">
-                            <div class="text-secondary small">Selecione um filtro acima ou digite na busca para listar as habilidades do catálogo.</div>
+                            <div class="text-secondary small">Selecione uma pílula acima ou digite na busca para listar as habilidades.</div>
                         </div>
                         """,
                         unsafe_allow_html=True,
