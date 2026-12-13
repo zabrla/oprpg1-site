@@ -33,29 +33,6 @@ def renderizar_hub_agentes():
         st.error(f"Erro ao carregar agentes: {e}")
         fichas = []
 
-    total_agentes = len(fichas)
-    maior_nex = max((f.get("nex", 0) for f in fichas), default=0)
-
-    st.markdown(
-        f"""
-        <div class="row g-3 mb-4">
-            <div class="col-6 col-md-3">
-                <div class="bs-neon-card text-center py-3">
-                    <div class="bs-stat-number">{total_agentes}</div>
-                    <div class="text-secondary small fw-semibold mt-1">Agentes Ativos</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="bs-neon-card text-center py-3">
-                    <div class="bs-stat-number">{maior_nex}%</div>
-                    <div class="text-secondary small fw-semibold mt-1">Maior NEX</div>
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     if not fichas:
         st.markdown(
             """
