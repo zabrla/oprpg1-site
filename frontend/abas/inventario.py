@@ -1,4 +1,11 @@
+import os
+import sys
 import streamlit as st
+
+_FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if _FRONTEND_DIR not in sys.path:
+    sys.path.insert(0, _FRONTEND_DIR)
+
 from dados import (
     API_BASE,
     PERICIAS_INFO,
@@ -18,7 +25,11 @@ from dados import (
     ELEMENTOS_RITUAIS,
 )
 from api_client import api_patch
-from catalogo_itens import CATALOGO_ITENS
+
+try:
+    from catalogo_itens import CATALOGO_ITENS
+except ImportError:
+    CATALOGO_ITENS = []
 
 def alternar_item_combate(ficha_id, inventario_atual, idx_item):
     ficha_url = f"{API_BASE}{ficha_id}/"
@@ -132,7 +143,9 @@ def renderizar_aba_inventario(ficha):
                 key=f"cat_combate_{ficha_id}",
             )
 
-            if not tipos_marcados and not busca_inv:
+            if not CATALOGO_ITENS:
+                st.warning("Arquivo catalogo_itens.py não encontrado no servidor. Verifique se ele foi enviado ao GitHub.")
+            elif not tipos_marcados and not busca_inv:
                 st.info("Selecione um ou mais tipos de equipamento acima ou digite um nome para buscar no catálogo.")
             else:
                 itens_filtrados = [
