@@ -18,6 +18,10 @@ def aplicar_tema_bootstrap():
                 --text-muted: #94a3b8;
             }
 
+            html, body {
+                font-size: 17px !important;
+            }
+
             .stApp {
                 background-color: var(--bg-base);
                 background-image:
@@ -26,6 +30,7 @@ def aplicar_tema_bootstrap():
                     radial-gradient(circle at 100% 80%, rgba(168, 85, 247, 0.18) 0%, rgba(11, 8, 18, 0) 45%);
                 color: var(--text-main);
                 font-family: 'Plus Jakarta Sans', sans-serif !important;
+                font-size: 1.05rem !important;
             }
 
             header[data-testid="stHeader"] {
@@ -37,11 +42,52 @@ def aplicar_tema_bootstrap():
                 display: none !important;
             }
 
-            h1, h2, h3, h4, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+            h1, .stMarkdown h1 {
                 font-family: 'Plus Jakarta Sans', sans-serif !important;
                 font-weight: 800 !important;
                 color: #ffffff !important;
                 letter-spacing: -0.02em;
+                font-size: 2.25rem !important;
+            }
+
+            h2, .stMarkdown h2 {
+                font-family: 'Plus Jakarta Sans', sans-serif !important;
+                font-weight: 800 !important;
+                color: #ffffff !important;
+                letter-spacing: -0.02em;
+                font-size: 1.85rem !important;
+            }
+
+            h3, .stMarkdown h3 {
+                font-family: 'Plus Jakarta Sans', sans-serif !important;
+                font-weight: 800 !important;
+                color: #ffffff !important;
+                letter-spacing: -0.02em;
+                font-size: 1.55rem !important;
+            }
+
+            h4, .stMarkdown h4 {
+                font-family: 'Plus Jakarta Sans', sans-serif !important;
+                font-weight: 800 !important;
+                color: #ffffff !important;
+                font-size: 1.32rem !important;
+            }
+
+            h5, .stMarkdown h5 {
+                font-family: 'Plus Jakarta Sans', sans-serif !important;
+                font-weight: 700 !important;
+                color: #ffffff !important;
+                font-size: 1.15rem !important;
+            }
+
+            .stMarkdown p, .stMarkdown li, .stText, label, div[data-testid="stWidgetLabel"] p {
+                font-size: 1.02rem !important;
+                line-height: 1.55 !important;
+            }
+
+            div[data-testid="stCaptionContainer"] p, .small, small {
+                font-size: 0.92rem !important;
+                line-height: 1.45 !important;
             }
 
             .texto-neon {
@@ -57,7 +103,7 @@ def aplicar_tema_bootstrap():
                 border: 1px solid var(--border-glow) !important;
                 border-radius: 22px !important;
                 box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), 0 0 24px rgba(147, 51, 234, 0.12) !important;
-                padding: 1.25rem !important;
+                padding: 1.3rem !important;
             }
 
             .stTextInput input, .stNumberInput input, .stTextArea textarea, div[data-baseweb="select"] > div {
@@ -65,6 +111,7 @@ def aplicar_tema_bootstrap():
                 color: #f8fafc !important;
                 border: 1px solid rgba(168, 85, 247, 0.3) !important;
                 border-radius: 14px !important;
+                font-size: 1rem !important;
             }
 
             .stTextInput input:focus, .stNumberInput input:focus, .stTextArea textarea:focus {
@@ -76,9 +123,10 @@ def aplicar_tema_bootstrap():
                 background: rgba(14, 10, 24, 0.85);
                 border: 1px solid rgba(168, 85, 247, 0.24);
                 border-radius: 999px;
-                padding: 0.32rem 0.85rem;
+                padding: 0.38rem 0.95rem;
                 transition: all 0.18s ease;
                 width: 100%;
+                font-size: 0.98rem !important;
             }
 
             div[data-testid="stCheckbox"] label:hover {
@@ -92,7 +140,8 @@ def aplicar_tema_bootstrap():
                 border: none !important;
                 border-radius: 999px !important;
                 font-weight: 700 !important;
-                padding: 0.55rem 1.4rem !important;
+                font-size: 0.98rem !important;
+                padding: 0.6rem 1.45rem !important;
                 box-shadow: 0 4px 20px rgba(147, 51, 234, 0.45) !important;
                 transition: all 0.2s ease !important;
             }
@@ -108,6 +157,7 @@ def aplicar_tema_bootstrap():
                 border: 1px solid rgba(168, 85, 247, 0.4) !important;
                 border-radius: 999px !important;
                 font-weight: 600 !important;
+                font-size: 0.96rem !important;
             }
 
             button[kind="secondary"]:hover {
@@ -119,10 +169,11 @@ def aplicar_tema_bootstrap():
                 background-color: rgba(21, 16, 34, 0.8) !important;
                 border: 1px solid rgba(168, 85, 247, 0.22) !important;
                 border-radius: 999px !important;
-                padding: 0.4rem 1.1rem !important;
+                padding: 0.48rem 1.2rem !important;
                 margin-right: 0.45rem !important;
                 color: #cbd5e1 !important;
                 font-weight: 600 !important;
+                font-size: 0.98rem !important;
             }
 
             button[data-baseweb="tab"][aria-selected="true"] {
@@ -139,6 +190,7 @@ def aplicar_tema_bootstrap():
             div[data-testid="stMetricValue"] {
                 color: #a855f7 !important;
                 font-weight: 800 !important;
+                font-size: 1.9rem !important;
             }
 
             .bs-navbar-custom {
@@ -146,16 +198,16 @@ def aplicar_tema_bootstrap():
                 backdrop-filter: blur(14px);
                 border: 1px solid var(--border-glow);
                 border-radius: 999px;
-                padding: 0.65rem 1.4rem;
+                padding: 0.7rem 1.5rem;
                 margin-bottom: 1.5rem;
             }
 
             .bs-pill-badge {
                 background: linear-gradient(90deg, #9333ea, #6d28d9);
                 color: #fff;
-                font-size: 0.72rem;
+                font-size: 0.82rem !important;
                 font-weight: 700;
-                padding: 0.3rem 0.95rem;
+                padding: 0.35rem 1rem;
                 border-radius: 999px;
                 display: inline-block;
                 box-shadow: 0 0 16px rgba(147, 51, 234, 0.45);
@@ -166,7 +218,7 @@ def aplicar_tema_bootstrap():
                 background: linear-gradient(180deg, #1b132e 0%, #110c1e 100%);
                 border: 1px solid rgba(168, 85, 247, 0.26);
                 border-radius: 22px;
-                padding: 1.25rem;
+                padding: 1.35rem;
                 transition: transform 0.2s ease, border-color 0.2s ease;
                 height: 100%;
             }
@@ -178,7 +230,7 @@ def aplicar_tema_bootstrap():
             }
 
             .bs-stat-number {
-                font-size: 2.1rem;
+                font-size: 2.35rem !important;
                 font-weight: 800;
                 color: #a855f7;
                 line-height: 1.1;
@@ -189,7 +241,7 @@ def aplicar_tema_bootstrap():
                 backdrop-filter: blur(14px) !important;
                 border: 1px solid rgba(168, 85, 247, 0.32) !important;
                 border-radius: 999px !important;
-                padding: 0.55rem 1.4rem !important;
+                padding: 0.6rem 1.45rem !important;
                 margin-bottom: 1.5rem !important;
                 box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(147, 51, 234, 0.14) !important;
             }
@@ -205,7 +257,7 @@ def renderizar_navbar_bootstrap(usuario_nome=None):
             """
             <div class="bs-navbar-custom d-flex flex-wrap justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-3">
-                    <span class="fw-bold fs-5 text-white">ORDO<span style="color:#a855f7;">REALITAS</span></span>
+                    <span class="fw-bold fs-4 text-white">ORDO<span style="color:#a855f7;">REALITAS</span></span>
                     <span class="d-none d-md-inline text-secondary small">Arquivo Confidencial &amp; Fichas</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
@@ -223,7 +275,7 @@ def renderizar_navbar_bootstrap(usuario_nome=None):
             st.markdown(
                 """
                 <div class="d-flex align-items-center gap-3" style="padding: 0.2rem 0;">
-                    <span class="fw-bold fs-5 text-white">ORDO<span style="color:#a855f7;">REALITAS</span></span>
+                    <span class="fw-bold fs-4 text-white">ORDO<span style="color:#a855f7;">REALITAS</span></span>
                     <span class="d-none d-lg-inline text-secondary small">Arquivo Confidencial &amp; Fichas</span>
                 </div>
                 """,
@@ -243,7 +295,7 @@ def renderizar_navbar_bootstrap(usuario_nome=None):
             st.markdown(
                 f"""
                 <div class="text-center">
-                    <span class="badge rounded-pill px-3 py-2" style="background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #f3e8ff;">
+                    <span class="badge rounded-pill px-3 py-2" style="background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #f3e8ff; font-size: 0.9rem;">
                         Agente: {usuario_nome}
                     </span>
                 </div>
