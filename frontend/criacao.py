@@ -4,139 +4,266 @@ from dados import API_BASE, ORIGENS, CLASSES_INFO
 from api_client import api_post
 
 def renderizar_criacao():
-    st.title("Criação de Agente - Ordem Paranormal RPG")
+    etapa_atual = st.session_state.etapa_criacao
 
-    cols_nav = st.columns(4)
-    cols_nav[0].markdown(f"**{'🟢' if st.session_state.etapa_criacao == 1 else '⚪'} Etapa 1: Identidade**")
-    cols_nav[1].markdown(f"**{'🟢' if st.session_state.etapa_criacao == 2 else '⚪'} Etapa 2: Origem**")
-    cols_nav[2].markdown(f"**{'🟢' if st.session_state.etapa_criacao == 3 else '⚪'} Etapa 3: Classe**")
-    cols_nav[3].markdown(f"**{'🟢' if st.session_state.etapa_criacao == 4 else '⚪'} Etapa 4: Atributos**")
-    st.divider()
+    etapas_labels = [
+        (1, "Identidade"),
+        (2, "Origem"),
+        (3, "Classe"),
+        (4, "Atributos"),
+    ]
 
-    if st.session_state.etapa_criacao == 1:
-        st.subheader("Etapa 1: Identidade do Agente")
-        nome_input = st.text_input("Nome do Agente *", value=st.session_state.novo_nome, placeholder="Ex: Arthur Cervero")
+    cols_nav = st.columns(4, gap="small")
+    for idx, (num, titulo) in enumerate(etapas_labels):
+        ativo = etapa_atual == num
+        concluido = etapa_atual > num
+        if ativo:
+            estilo = "background: linear-gradient(90deg, #9333ea 0%, #7e22ce 100%); color: #ffffff; border: 1px solid #c084fc; box-shadow: 0 0 16px rgba(147, 51, 234, 0.45);"
+        elif concluido:
+            estilo = "background: rgba(147, 51, 234, 0.22); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45);"
+        else:
+            estilo = "background: rgba(21, 16, 34, 0.75); color: #94a3b8; border: 1px solid rgba(168, 85, 247, 0.18);"
 
-        imagem_upload = st.file_uploader("Ícone da Ficha (Opcional)", type=["png", "jpg", "jpeg"])
-        if imagem_upload is not None:
-            bytes_img = imagem_upload.getvalue()
-            st.session_state.novo_icone_b64 = base64.b64encode(bytes_img).decode("utf-8")
-            st.image(bytes_img, width=120, caption="Prévia do Ícone")
-        elif st.session_state.novo_icone_b64:
-            st.image(base64.b64decode(st.session_state.novo_icone_b64), width=120, caption="Ícone Atual")
+        cols_nav[idx].markdown(
+            f"""
+            <div style="{estilo} border-radius: 999px; padding: 0.55rem 1rem; text-align: center; font-weight: 700; font-size: 0.88rem; margin-bottom: 1rem;">
+                0{num} • {titulo}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-        st.write("")
-        if st.button("Próxima Etapa: Origens ->", type="primary"):
-            if not nome_input.strip():
-                st.error("O campo Nome é obrigatório.")
-            else:
-                st.session_state.novo_nome = nome_input.strip()
-                st.session_state.etapa_criacao = 2
-                st.rerun()
+    if etapa_atual == 1:
+        col_form, col_preview = st.columns([1.6, 1], gap="large")
 
-    elif st.session_state.etapa_criacao == 2:
-        st.subheader("Etapa 2: Escolha sua Origem")
+        with col_form:
+            with st.container(border=True):
+                st.markdown("#### Identidade do Agente")
+                st.caption("Defina o nome de registro e uma foto opcional para o arquivo da Ordem.")
+                nome_input = st.text_input(
+                    "Nome do Agente *",
+                    value=st.session_state.novo_nome,
+                    placeholder="Ex: Arthur Cervero",
+                )
+                imagem_upload = st.file_uploader(
+                    "Foto de Perfil (PNG ou JPG - Opcional)",
+                    type=["png", "jpg", "jpeg"],
+                )
+                if imagem_upload is not None:
+                    bytes_img = imagem_upload.getvalue()
+                    st.session_state.novo_icone_b64 = base64.b64encode(bytes_img).decode("utf-8")
 
-        for nome_origem, dados_origem in ORIGENS.items():
-            selecionada = st.session_state.nova_origem == nome_origem
-            titulo_expander = f":green[**{nome_origem}**]" if selecionada else nome_origem
-            with st.expander(titulo_expander):
-                if selecionada:
-                    st.success(dados_origem["descricao"])
-                else:
-                    st.write(dados_origem["descricao"])
-                st.markdown(f"**Perícias Treinadas:** {', '.join(dados_origem['pericias'])}")
-                st.markdown(f"**Poder de Origem — {dados_origem['poder']}:** {dados_origem['poder_desc']}")
-                if selecionada:
-                    st.button("Selecionada", key=f"btn_orig_{nome_origem}", type="primary", disabled=True)
-                else:
-                    if st.button(f"Selecionar {nome_origem}", key=f"btn_orig_{nome_origem}"):
-                        st.session_state.nova_origem = nome_origem
-                        st.rerun()
-
-        st.divider()
-        col_voltar, col_avancar = st.columns([1, 1])
-        with col_voltar:
-            if st.button("<- Voltar para Etapa 1"):
-                st.session_state.etapa_criacao = 1
-                st.rerun()
-        with col_avancar:
-            if st.button("Próxima Etapa: Classe ->", type="primary"):
-                st.session_state.etapa_criacao = 3
-                st.rerun()
-
-    elif st.session_state.etapa_criacao == 3:
-        st.subheader("Etapa 3: Escolha sua Classe")
-        st.caption("Compare as classes abaixo antes de seguir para os atributos.")
-
-        col_c1, col_c2 = st.columns(2)
-        col_c3, col_c4 = st.columns(2)
-        colunas_classes = [col_c1, col_c2, col_c3, col_c4]
-
-        for idx, (nome_classe, info_classe) in enumerate(CLASSES_INFO.items()):
-            selecionada = st.session_state.nova_classe == nome_classe
-            with colunas_classes[idx]:
-                with st.container(border=True):
-                    if selecionada:
-                        st.success(f"### :green[{nome_classe}]")
-                    else:
-                        st.markdown(f"### {nome_classe}")
-
-                    st.write(info_classe["descricao"])
-                    st.markdown(f"**PV:** {info_classe['pv']}")
-                    st.markdown(f"**PE:** {info_classe['pe']}")
-                    st.markdown(f"**SAN:** {info_classe['san']}")
-                    st.markdown(f"**Perícias:** {info_classe['pericias']}")
-                    st.markdown(f"**Proficiências:** {info_classe['proficiencias']}")
-
-                    st.markdown("---")
-                    st.markdown("**Habilidades de Classe:**")
-                    for hab in info_classe["poderes_5"]:
-                        st.markdown(f"- **{hab['nome']}:** {hab['desc']}")
-
-                    st.write("")
-                    if selecionada:
-                        st.button("Selecionada", key=f"sel_cls_{nome_classe}", type="primary", use_container_width=True, disabled=True)
-                    else:
-                        if st.button(f"Escolher {nome_classe}", key=f"sel_cls_{nome_classe}", use_container_width=True):
-                            st.session_state.nova_classe = nome_classe
+                st.write("")
+                col_btn_esp, col_btn_prox = st.columns([1.2, 1])
+                with col_btn_prox:
+                    if st.button("Avançar para Origem", type="primary", use_container_width=True):
+                        if not nome_input.strip():
+                            st.error("Informe o nome do agente para continuar.")
+                        else:
+                            st.session_state.novo_nome = nome_input.strip()
+                            st.session_state.etapa_criacao = 2
                             st.rerun()
 
-        st.divider()
-        col_v3, col_av3 = st.columns([1, 1])
+        with col_preview:
+            nome_prev = nome_input.strip() if nome_input.strip() else "Novo Agente"
+            iniciais = nome_prev[:2].upper()
+            if st.session_state.novo_icone_b64:
+                avatar_html = f'<img src="data:image/png;base64,{st.session_state.novo_icone_b64}" style="width:96px; height:96px; object-fit:cover; border-radius:50%; border:2px solid #a855f7; box-shadow: 0 0 18px rgba(168,85,247,0.45);" />'
+            else:
+                avatar_html = f'<div style="width:96px; height:96px; border-radius:50%; background:linear-gradient(135deg,#9333ea,#4c1d95); display:flex; align-items:center; justify-content:center; font-size:1.75rem; font-weight:800; color:#ffffff; border:2px solid #c084fc; margin:0 auto;">{iniciais}</div>'
+
+            with st.container(border=True):
+                st.markdown(
+                    f"""
+                    <div class="text-center py-3">
+                        <span class="bs-pill-badge mb-3">PRÉVIA DO REGISTRO</span>
+                        <div class="my-3">{avatar_html}</div>
+                        <h4 class="text-white fw-bold mb-1">{nome_prev}</h4>
+                        <p class="text-secondary small mb-0">NEX 5% • Recruta Ordo Realitas</p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if st.session_state.novo_icone_b64:
+                    if st.button("Remover Foto", key="btn_remover_foto_et1", type="secondary", use_container_width=True):
+                        st.session_state.novo_icone_b64 = ""
+                        st.rerun()
+
+    elif etapa_atual == 2:
+        col_lista, col_detalhes = st.columns([1.25, 1.35], gap="large")
+
+        with col_lista:
+            with st.container(border=True):
+                st.markdown("#### Selecione a Origem")
+                busca_origem = st.text_input(
+                    "Filtrar origem",
+                    placeholder="Buscar por nome ou perícia...",
+                    label_visibility="collapsed",
+                ).strip().lower()
+
+                origens_filtradas = [
+                    nome for nome, info in ORIGENS.items()
+                    if not busca_origem
+                    or busca_origem in nome.lower()
+                    or any(busca_origem in p.lower() for p in info["pericias"])
+                ]
+
+                if not origens_filtradas:
+                    st.info("Nenhuma origem encontrada para esse filtro.")
+                else:
+                    with st.container(height=360, border=False):
+                        for i in range(0, len(origens_filtradas), 2):
+                            c1, c2 = st.columns(2, gap="small")
+                            for col_o, nome_o in zip([c1, c2], origens_filtradas[i:i + 2]):
+                                selecionada = st.session_state.nova_origem == nome_o
+                                with col_o:
+                                    if st.button(
+                                        nome_o,
+                                        key=f"btn_orig_{nome_o}",
+                                        type="primary" if selecionada else "secondary",
+                                        use_container_width=True,
+                                    ):
+                                        st.session_state.nova_origem = nome_o
+                                        st.rerun()
+
+        with col_detalhes:
+            origem_sel = st.session_state.nova_origem
+            dados_origem = ORIGENS[origem_sel]
+            pericias_badges = "".join(
+                f'<span class="badge rounded-pill me-2 mb-1 px-3 py-2" style="background: rgba(147,51,234,0.28); border: 1px solid #a855f7; color: #f3e8ff;">{p}</span>'
+                for p in dados_origem["pericias"]
+            )
+
+            with st.container(border=True):
+                st.markdown(
+                    f"""
+                    <span class="bs-pill-badge mb-2">ORIGEM SELECIONADA</span>
+                    <h3 class="text-white fw-bold mt-2 mb-2">{origem_sel}</h3>
+                    <p class="text-secondary small mb-3">{dados_origem["descricao"]}</p>
+                    <div class="mb-3">
+                        <div class="text-white fw-bold small mb-2">Perícias Treinadas</div>
+                        <div>{pericias_badges}</div>
+                    </div>
+                    <div class="rounded-4 p-3" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.25);">
+                        <div class="text-uppercase fw-bold small mb-1" style="color: #c084fc;">
+                            Poder: {dados_origem["poder"]}
+                        </div>
+                        <div class="text-secondary small mb-0">{dados_origem["poder_desc"]}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                st.write("")
+                col_v2, col_av2 = st.columns(2, gap="small")
+                with col_v2:
+                    if st.button("Voltar", key="btn_voltar_et2", type="secondary", use_container_width=True):
+                        st.session_state.etapa_criacao = 1
+                        st.rerun()
+                with col_av2:
+                    if st.button("Avançar para Classe", key="btn_avancar_et2", type="primary", use_container_width=True):
+                        st.session_state.etapa_criacao = 3
+                        st.rerun()
+
+    elif etapa_atual == 3:
+        classes_items = list(CLASSES_INFO.items())
+
+        for row_idx in range(0, len(classes_items), 2):
+            cols_cls = st.columns(2, gap="medium")
+            for col_c, (nome_classe, info_classe) in zip(cols_cls, classes_items[row_idx:row_idx + 2]):
+                selecionada = st.session_state.nova_classe == nome_classe
+                badge_status = "SELECIONADA" if selecionada else "CLASSE"
+                habilidades_html = "".join(
+                    f'<div class="mb-2"><strong class="text-white small">{hab["nome"]}:</strong> <span class="text-secondary small">{hab["desc"]}</span></div>'
+                    for hab in info_classe["poderes_5"]
+                )
+
+                with col_c:
+                    with st.container(border=True):
+                        st.markdown(
+                            f"""
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="text-white fw-bold mb-0">{nome_classe}</h4>
+                                <span class="bs-pill-badge">{badge_status}</span>
+                            </div>
+                            <p class="text-secondary small mb-3">{info_classe["descricao"]}</p>
+                            <div class="d-flex justify-content-between text-center rounded-4 p-2 mb-3" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="flex-fill">
+                                    <div class="text-secondary" style="font-size:0.7rem;">PV INICIAL</div>
+                                    <div class="fw-bold text-white small">{info_classe["pv_base"]} + VIG</div>
+                                </div>
+                                <div class="flex-fill border-start border-end" style="border-color: rgba(168,85,247,0.2) !important;">
+                                    <div class="text-secondary" style="font-size:0.7rem;">PE INICIAL</div>
+                                    <div class="fw-bold text-white small">{info_classe["pe_base"]} + PRE</div>
+                                </div>
+                                <div class="flex-fill">
+                                    <div class="text-secondary" style="font-size:0.7rem;">SAN INICIAL</div>
+                                    <div class="fw-bold text-white small">{info_classe["san_base"]}</div>
+                                </div>
+                            </div>
+                            <div class="text-secondary small mb-2">
+                                <strong class="text-white">Proficiências:</strong> {info_classe["proficiencias"]}
+                            </div>
+                            <div class="rounded-4 p-3 mb-2" style="background: rgba(11, 8, 18, 0.65); border: 1px solid rgba(168,85,247,0.18);">
+                                {habilidades_html}
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        if selecionada:
+                            st.button(
+                                "Classe Selecionada",
+                                key=f"sel_cls_{nome_classe}",
+                                type="primary",
+                                use_container_width=True,
+                                disabled=True,
+                            )
+                        else:
+                            if st.button(
+                                f"Escolher {nome_classe}",
+                                key=f"sel_cls_{nome_classe}",
+                                type="secondary",
+                                use_container_width=True,
+                            ):
+                                st.session_state.nova_classe = nome_classe
+                                st.rerun()
+
+        st.write("")
+        col_v3, col_esp3, col_av3 = st.columns([1.2, 2.6, 1.4])
         with col_v3:
-            if st.button("<- Voltar para Etapa 2"):
+            if st.button("Voltar para Origem", key="btn_voltar_et3", type="secondary", use_container_width=True):
                 st.session_state.etapa_criacao = 2
                 st.rerun()
         with col_av3:
-            if st.button("Próxima Etapa: Atributos ->", type="primary"):
+            if st.button("Avançar para Atributos", key="btn_avancar_et3", type="primary", use_container_width=True):
                 st.session_state.etapa_criacao = 4
                 st.rerun()
 
-    elif st.session_state.etapa_criacao == 4:
-        st.subheader("Etapa 4: Distribuição de Atributos (Nível 1 / NEX 5%)")
-        st.caption(
-            "Todos os atributos começam em **1** e você tem **4 pontos** para distribuir. "
-            "Você pode reduzir **um** atributo para **0** para ganhar **+1 ponto** extra. "
-            "O valor máximo de qualquer atributo no nível 1 é **3**."
-        )
-
+    elif etapa_atual == 4:
         atributos_definicoes = [
-            ("agilidade", "Agilidade (AGI)", "Coordenação motora, velocidade de reação e destreza."),
-            ("forca", "Força (FOR)", "Potência muscular e capacidade atlética."),
-            ("intelecto", "Intelecto (INT)", "Raciocínio, memória, educação e perícias."),
-            ("presenca", "Presença (PRE)", "Sentidos, força de vontade, habilidades sociais e PE."),
-            ("vigor", "Vigor (VIG)", "Saúde, resistência física e Pontos de Vida."),
+            ("agilidade", "AGI", "Agilidade", "Reflexos, furtividade e defesa."),
+            ("forca", "FOR", "Força", "Combate corpo a corpo e carga."),
+            ("intelecto", "INT", "Intelecto", "Raciocínio, investigação e perícias."),
+            ("presenca", "PRE", "Presença", "Vontade, social e Pontos de Esforço."),
+            ("vigor", "VIG", "Vigor", "Resistência física e Pontos de Vida."),
         ]
 
-        cols_attr_dist = st.columns(5)
+        cols_attr_dist = st.columns(5, gap="small")
         valores_atuais = {}
 
-        for idx, (chave, titulo_attr, desc_attr) in enumerate(atributos_definicoes):
+        for idx, (chave, sigla, titulo_attr, desc_attr) in enumerate(atributos_definicoes):
             with cols_attr_dist[idx]:
                 with st.container(border=True):
-                    st.markdown(f"**{titulo_attr}**")
-                    st.caption(desc_attr)
+                    st.markdown(
+                        f"""
+                        <div class="text-center mb-2">
+                            <span class="bs-pill-badge mb-1">{sigla}</span>
+                            <div class="text-white fw-bold mt-1">{titulo_attr}</div>
+                            <div class="text-secondary" style="font-size: 0.75rem; min-height: 2.2rem;">{desc_attr}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
                     val = st.number_input(
                         titulo_attr,
                         min_value=0,
@@ -144,41 +271,53 @@ def renderizar_criacao():
                         value=st.session_state.novos_atributos[chave],
                         step=1,
                         key=f"dist_{chave}",
-                        label_visibility="collapsed"
+                        label_visibility="collapsed",
                     )
                     st.session_state.novos_atributos[chave] = val
                     valores_atuais[chave] = val
 
         lista_vals = list(valores_atuais.values())
         qtd_zeros = lista_vals.count(0)
-        pontos_base_total = 5 + 4
-        soma_atual = sum(lista_vals)
-        pontos_restantes = pontos_base_total - soma_atual
-
-        st.divider()
+        pontos_restantes = 9 - sum(lista_vals)
 
         erros_validacao = []
         if qtd_zeros > 1:
-            erros_validacao.append("Você reduziu mais de um atributo para 0. Apenas um atributo pode ser reduzido a 0.")
+            erros_validacao.append("Apenas um atributo pode ser reduzido para 0.")
         if any(v > 3 for v in lista_vals):
-            erros_validacao.append("Nenhum atributo pode ultrapassar o limite máximo de 3 no nível 1.")
+            erros_validacao.append("O valor máximo inicial de cada atributo é 3.")
         if pontos_restantes > 0:
-            erros_validacao.append(f"Ainda restam **{pontos_restantes}** ponto(s) para distribuir.")
+            erros_validacao.append(f"Distribua mais {pontos_restantes} ponto(s) para finalizar.")
         elif pontos_restantes < 0:
-            erros_validacao.append(f"Você ultrapassou o limite em **{abs(pontos_restantes)}** ponto(s). Reduza algum atributo.")
+            erros_validacao.append(f"Você excedeu o limite em {abs(pontos_restantes)} ponto(s).")
 
-        col_status_pts, col_previa = st.columns([1.2, 1.8])
-        with col_status_pts:
-            st.metric("Pontos Restantes para Distribuir", pontos_restantes)
-            if st.button("Resetar para 1 em tudo"):
-                st.session_state.novos_atributos = {
-                    "agilidade": 1,
-                    "forca": 1,
-                    "intelecto": 1,
-                    "presenca": 1,
-                    "vigor": 1,
-                }
-                st.rerun()
+        st.write("")
+        col_pts, col_previa = st.columns([1.15, 1.85], gap="medium")
+
+        with col_pts:
+            with st.container(border=True):
+                st.markdown(
+                    f"""
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <div class="text-secondary small fw-semibold">Pontos Disponíveis</div>
+                            <div class="bs-stat-number">{pontos_restantes}</div>
+                        </div>
+                        <div class="text-secondary small text-end" style="max-width: 170px;">
+                            Base 1 em tudo + 4 pontos (máx. 3; até um 0).
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if st.button("Resetar Atributos", key="btn_reset_attr", type="secondary", use_container_width=True):
+                    st.session_state.novos_atributos = {
+                        "agilidade": 1,
+                        "forca": 1,
+                        "intelecto": 1,
+                        "presenca": 1,
+                        "vigor": 1,
+                    }
+                    st.rerun()
 
         with col_previa:
             classe_obj = CLASSES_INFO[st.session_state.nova_classe]
@@ -187,31 +326,58 @@ def renderizar_criacao():
             san_previa = classe_obj["san_base"]
             defesa_previa = 10 + valores_atuais["agilidade"]
 
-            st.markdown(f"**Prévia dos Status ({st.session_state.nova_classe}):**")
-            p1, p2, p3, p4 = st.columns(4)
-            p1.metric("PV Inicial", pv_previa)
-            p2.metric("PE Inicial", pe_previa)
-            p3.metric("SAN Inicial", san_previa)
-            p4.metric("Defesa", defesa_previa)
+            with st.container(border=True):
+                st.markdown(
+                    f"""
+                    <div class="text-secondary small fw-semibold mb-2">
+                        Prévia Inicial • {st.session_state.novo_nome} ({st.session_state.nova_classe} / {st.session_state.nova_origem})
+                    </div>
+                    <div class="row g-2 text-center">
+                        <div class="col-3">
+                            <div class="rounded-4 p-2" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="text-secondary" style="font-size:0.7rem;">PV</div>
+                                <div class="fw-bold text-white fs-5">{pv_previa}</div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="rounded-4 p-2" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="text-secondary" style="font-size:0.7rem;">PE</div>
+                                <div class="fw-bold text-white fs-5">{pe_previa}</div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="rounded-4 p-2" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="text-secondary" style="font-size:0.7rem;">SAN</div>
+                                <div class="fw-bold text-white fs-5">{san_previa}</div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="rounded-4 p-2" style="background: rgba(11, 8, 18, 0.78); border: 1px solid rgba(168,85,247,0.22);">
+                                <div class="text-secondary" style="font-size:0.7rem;">DEFESA</div>
+                                <div class="fw-bold text-white fs-5">{defesa_previa}</div>
+                            </div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
         if erros_validacao:
             for err in erros_validacao:
                 st.warning(err)
-        else:
-            st.success("Distribuição de atributos válida. Pronto para finalizar a ficha.")
 
-        st.divider()
-        col_v4, col_fin = st.columns([1, 2])
+        st.write("")
+        col_v4, col_esp4, col_fin = st.columns([1.2, 2.2, 1.8])
         with col_v4:
-            if st.button("<- Voltar para Etapa 3"):
+            if st.button("Voltar para Classe", key="btn_voltar_et4", type="secondary", use_container_width=True):
                 st.session_state.etapa_criacao = 3
                 st.rerun()
         with col_fin:
             if st.button(
-                "Finalizar e Abrir Ficha do Agente",
+                "Finalizar e Abrir Ficha",
                 type="primary",
                 use_container_width=True,
-                disabled=bool(erros_validacao)
+                disabled=bool(erros_validacao),
             ):
                 origem_obj = ORIGENS[st.session_state.nova_origem]
                 classe_obj = CLASSES_INFO[st.session_state.nova_classe]
