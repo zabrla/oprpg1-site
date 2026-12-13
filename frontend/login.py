@@ -1,6 +1,5 @@
 import streamlit as st
-import requests
-from api_client import API_LOGIN, API_REGISTRAR
+from api_client import API_LOGIN, API_REGISTRAR, api_post
 
 def renderizar_tela_login():
     st.markdown("<h1 style='text-align: center;'>Ordo Realitas - Arquivo de Agentes</h1>", unsafe_allow_html=True)
@@ -22,19 +21,22 @@ def renderizar_tela_login():
                         if not login_user.strip() or not login_senha:
                             st.error("Preencha usuário e senha.")
                         else:
-                            res = requests.post(API_LOGIN, json={
-                                "username": login_user.strip(),
-                                "senha": login_senha
-                            })
-                            if res.status_code == 200:
-                                dados_user = res.json()
-                                st.session_state.auth_token = dados_user["token"]
-                                st.session_state.usuario_atual = dados_user
-                                st.session_state.ficha_ativa_id = None
-                                st.session_state.modo_tela = "criar"
-                                st.rerun()
-                            else:
-                                st.error(res.json().get("erro", "Falha ao realizar login."))
+                            try:
+                                res = api_post(API_LOGIN, {
+                                    "username": login_user.strip(),
+                                    "senha": login_senha
+                                })
+                                if res.status_code == 200:
+                                    dados_user = res.json()
+                                    st.session_state.auth_token = dados_user["token"]
+                                    st.session_state.usuario_atual = dados_user
+                                    st.session_state.ficha_ativa_id = None
+                                    st.session_state.modo_tela = "criar"
+                                    st.rerun()
+                                else:
+                                    st.error(res.json().get("erro", "Falha ao realizar login."))
+                            except Exception as e:
+                                st.error(f"Erro ao conectar com o banco de dados: {e}")
 
             with aba_cadastrar:
                 with st.form("form_registro_usuario", border=False):
@@ -49,17 +51,20 @@ def renderizar_tela_login():
                         elif reg_senha != reg_senha_conf:
                             st.error("As senhas não coincidem.")
                         else:
-                            res = requests.post(API_REGISTRAR, json={
-                                "nome_exibicao": reg_nome.strip(),
-                                "username": reg_user.strip(),
-                                "senha": reg_senha
-                            })
-                            if res.status_code == 201:
-                                dados_user = res.json()
-                                st.session_state.auth_token = dados_user["token"]
-                                st.session_state.usuario_atual = dados_user
-                                st.session_state.ficha_ativa_id = None
-                                st.session_state.modo_tela = "criar"
-                                st.rerun()
-                            else:
-                                st.error(res.json().get("erro", "Erro ao criar conta."))
+                            try:
+                                res = api_post(API_REGISTRAR, {
+                                    "nome_exibicao": reg_nome.strip(),
+                                    "username": reg_user.strip(),
+                                    "senha": reg_senha
+                                })
+                                if res.status_code == 201:
+                                    dados_user = res.json()
+                                    st.session_state.auth_token = dados_user["token"]
+                                    st.session_state.usuario_atual = dados_user
+                                    st.session_state.ficha_ativa_id = None
+                                    st.session_state.modo_tela = "criar"
+                                    st.rerun()
+                                else:
+                                    st.error(res.json().get("erro", "Erro ao criar conta."))
+                            except Exception as e:
+                                st.error(f"Erro ao conectar com o banco de dados: {e}")
