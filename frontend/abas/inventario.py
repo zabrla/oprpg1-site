@@ -26,10 +26,30 @@ from dados import (
 )
 from api_client import api_patch
 
+CATALOGO_ITENS = []
 try:
-    from catalogo_itens import CATALOGO_ITENS
+    import catalogo_itens as _cat_mod
+    CATALOGO_ITENS = getattr(_cat_mod, "CATALOGO_ITENS", getattr(_cat_mod, "CATALOGO_OFICIAL", []))
 except ImportError:
-    CATALOGO_ITENS = []
+    CATALOGO_ITENS = [
+        {"nome": "Faca", "tipo_item": "Arma", "proficiencia": "Armas Simples", "tipo_arma": "Corpo a Corpo", "empunhadura": "Leve", "dano": "1d4", "critico": "19", "multiplicador": "x2", "tipo_dano": "Corte", "alcance": "Curto", "categoria": "0", "espacos": 1.0, "detalhes": "Pode ser arremessada."},
+        {"nome": "Bastão", "tipo_item": "Arma", "proficiencia": "Armas Simples", "tipo_arma": "Corpo a Corpo", "empunhadura": "Uma Mão", "dano": "1d6", "critico": "20", "multiplicador": "x2", "tipo_dano": "Impacto", "alcance": "Corpo a Corpo", "categoria": "0", "espacos": 1.0, "detalhes": "Pode ser usado com duas mãos (1d8)."},
+        {"nome": "Pistola", "tipo_item": "Arma", "proficiencia": "Armas Simples", "tipo_arma": "Fogo", "empunhadura": "Leve", "dano": "1d12", "critico": "18", "multiplicador": "x2", "tipo_dano": "Balístico", "alcance": "Curto", "categoria": "I", "espacos": 1.0, "detalhes": "Usa balas curtas."},
+        {"nome": "Revólver", "tipo_item": "Arma", "proficiencia": "Armas Simples", "tipo_arma": "Fogo", "empunhadura": "Leve", "dano": "2d6", "critico": "19", "multiplicador": "x3", "tipo_dano": "Balístico", "alcance": "Curto", "categoria": "I", "espacos": 1.0, "detalhes": "Usa balas curtas."},
+        {"nome": "Katana", "tipo_item": "Arma", "proficiencia": "Armas Táticas", "tipo_arma": "Corpo a Corpo", "empunhadura": "Uma Mão", "dano": "1d10", "critico": "19", "multiplicador": "x2", "tipo_dano": "Corte", "alcance": "Corpo a Corpo", "categoria": "I", "espacos": 2.0, "detalhes": "Ágil. Veterano em Luta pode usar com uma mão."},
+        {"nome": "Fuzil de Assalto", "tipo_item": "Arma", "proficiencia": "Armas Táticas", "tipo_arma": "Fogo", "empunhadura": "Duas Mãos", "dano": "2d10", "critico": "19", "multiplicador": "x3", "tipo_dano": "Balístico", "alcance": "Médio", "categoria": "II", "espacos": 2.0, "detalhes": "Automática. Usa balas longas."},
+        {"nome": "Proteção Leve", "tipo_item": "Proteção", "defesa_bonus": 5, "categoria": "I", "espacos": 2.0, "detalhes": "Jaqueta de couro pesado ou colete de kevlar."},
+        {"nome": "Proteção Pesada", "tipo_item": "Proteção", "defesa_bonus": 10, "categoria": "II", "espacos": 5.0, "detalhes": "RD 2 a balístico, corte, impacto e perfuração. Penalidade -5 em perícias de AGI."},
+        {"nome": "Escudo", "tipo_item": "Proteção", "defesa_bonus": 2, "categoria": "0", "espacos": 2.0, "detalhes": "Precisa ser empunhado em uma mão."},
+        {"nome": "Balas Curtas", "tipo_item": "Munição", "categoria": "0", "espacos": 1.0, "detalhes": "Dura uma cena."},
+        {"nome": "Balas Longas", "tipo_item": "Munição", "categoria": "I", "espacos": 1.0, "detalhes": "Dura uma cena."},
+        {"nome": "Cartuchos", "tipo_item": "Munição", "categoria": "I", "espacos": 1.0, "detalhes": "Para espingardas. Dura uma cena."},
+        {"nome": "Kit de Perícia", "tipo_item": "Geral", "tag": "Itens Operacionais", "categoria": "0", "espacos": 1.0, "detalhes": "Necessário para usar certas perícias sem penalidade."},
+        {"nome": "Lanterna Tática", "tipo_item": "Geral", "tag": "Itens Operacionais", "categoria": "I", "espacos": 1.0, "detalhes": "Ilumina cone de 9m; pode ofuscar por 1 rodada."},
+        {"nome": "Cicatrizante", "tipo_item": "Geral", "tag": "Itens Operacionais", "categoria": "I", "espacos": 1.0, "detalhes": "Ação padrão recupera 2d8+2 PV."},
+        {"nome": "Componentes Ritualísticos", "tipo_item": "Geral", "tag": "Itens Paranormais", "categoria": "0", "espacos": 1.0, "detalhes": "Necessários para conjurar rituais de um elemento."},
+        {"nome": "Amuleto Sagrado", "tipo_item": "Geral", "tag": "Acessórios", "categoria": "0", "espacos": 1.0, "detalhes": "+2 em Religião e Vontade."},
+    ]
 
 def alternar_item_combate(ficha_id, inventario_atual, idx_item):
     ficha_url = f"{API_BASE}{ficha_id}/"
@@ -129,9 +149,7 @@ def renderizar_aba_inventario(ficha):
 
                 st.write("")
 
-                if not CATALOGO_ITENS:
-                    st.warning("Arquivo catalogo_itens.py não encontrado no servidor.")
-                elif not tipos_marcados and not busca_inv:
+                if not tipos_marcados and not busca_inv:
                     st.markdown(
                         """
                         <div class="rounded-4 p-3 text-center" style="background: rgba(11, 8, 18, 0.72); border: 1px dashed rgba(168,85,247,0.3);">
@@ -157,7 +175,7 @@ def renderizar_aba_inventario(ficha):
                     if not itens_filtrados:
                         st.info("Nenhum equipamento encontrado.")
                     else:
-                        with st.container(height=360, border=False):
+                        with st.container(height=580, border=False):
                             for idx_cat, item_cat in enumerate(itens_filtrados):
                                 with st.container(border=True):
                                     tipo_c = item_cat.get("tipo_item", "Geral")
@@ -424,7 +442,7 @@ def renderizar_aba_inventario(ficha):
                     unsafe_allow_html=True,
                 )
             else:
-                with st.container(height=620, border=False):
+                with st.container(height=720, border=False):
                     for idx_item, item in enumerate(inventario_atual):
                         with st.container(border=True):
                             c_info, c_acao = st.columns([4.2, 1.5], vertical_alignment="center")

@@ -102,7 +102,7 @@ def renderizar_aba_rituais(ficha):
                     if not rituais_filtrados:
                         st.info("Nenhum ritual encontrado.")
                     else:
-                        with st.container(height=360, border=False):
+                        with st.container(height=580, border=False):
                             for idx_cat, rit_cat in enumerate(rituais_filtrados):
                                 with st.container(border=True):
                                     st.markdown(
@@ -191,7 +191,7 @@ def renderizar_aba_rituais(ficha):
                     unsafe_allow_html=True,
                 )
             else:
-                with st.container(height=620, border=False):
+                with st.container(height=720, border=False):
                     for elem in ELEMENTOS_RITUAIS:
                         do_elemento = [(i, r) for i, r in enumerate(rituais_salvos) if r.get("elemento") == elem]
                         if not do_elemento:

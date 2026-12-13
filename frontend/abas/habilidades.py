@@ -115,7 +115,7 @@ def renderizar_aba_habilidades(ficha):
                     if not habs_filtradas:
                         st.info("Nenhuma habilidade encontrada.")
                     else:
-                        with st.container(height=360, border=False):
+                        with st.container(height=580, border=False):
                             for idx_cat, hab_cat in enumerate(habs_filtradas):
                                 with st.container(border=True):
                                     custo_badge = f" • {hab_cat['custo']}" if hab_cat.get("custo") else ""
@@ -218,7 +218,7 @@ def renderizar_aba_habilidades(ficha):
                     unsafe_allow_html=True,
                 )
             else:
-                with st.container(height=620, border=False):
+                with st.container(height=720, border=False):
                     for categoria, lista_habs in todas_categorizadas.items():
                         if not lista_habs:
                             continue
