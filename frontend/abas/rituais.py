@@ -49,6 +49,13 @@ def renderizar_aba_rituais(ficha):
             st.write("")
 
             if st.session_state[chave_modo_rit] == "adicionar":
+                chave_elems = f"sel_rit_elems_{ficha_id}"
+                chave_circs = f"sel_rit_circs_{ficha_id}"
+                if chave_elems not in st.session_state:
+                    st.session_state[chave_elems] = []
+                if chave_circs not in st.session_state:
+                    st.session_state[chave_circs] = []
+
                 c_busca, c_limpar = st.columns([3.2, 1.3], vertical_alignment="center")
                 with c_busca:
                     busca_rit = st.text_input(
@@ -59,28 +66,47 @@ def renderizar_aba_rituais(ficha):
                     ).strip().lower()
                 with c_limpar:
                     if st.button("Limpar", key=f"limpar_rit_{ficha_id}", type="secondary", use_container_width=True):
-                        for elem_nome in ELEMENTOS_RITUAIS:
-                            st.session_state[f"flt_rit_elem_{ficha_id}_{elem_nome}"] = False
-                        for circ_nome in CIRCULOS_RITUAIS:
-                            st.session_state[f"flt_rit_circ_{ficha_id}_{circ_nome}"] = False
+                        st.session_state[chave_elems] = []
+                        st.session_state[chave_circs] = []
                         st.session_state[f"busca_rit_{ficha_id}"] = ""
                         st.rerun()
 
-                st.caption("Filtrar por Elemento")
-                elementos_marcados = []
-                for i in range(0, len(ELEMENTOS_RITUAIS), 2):
-                    c_e1, c_e2 = st.columns(2, gap="small")
-                    for col_e, elem_nome in zip([c_e1, c_e2], ELEMENTOS_RITUAIS[i:i + 2]):
-                        if col_e.checkbox(elem_nome, value=False, key=f"flt_rit_elem_{ficha_id}_{elem_nome}"):
-                            elementos_marcados.append(elem_nome)
+                st.caption("Elemento")
+                for i in range(0, len(ELEMENTOS_RITUAIS), 3):
+                    cols_e = st.columns(3, gap="small")
+                    for col_e, elem_nome in zip(cols_e, ELEMENTOS_RITUAIS[i:i + 3]):
+                        ativo = elem_nome in st.session_state[chave_elems]
+                        if col_e.button(
+                            elem_nome,
+                            key=f"pill_rit_elem_{ficha_id}_{elem_nome}",
+                            type="primary" if ativo else "secondary",
+                            use_container_width=True,
+                        ):
+                            if ativo:
+                                st.session_state[chave_elems].remove(elem_nome)
+                            else:
+                                st.session_state[chave_elems].append(elem_nome)
+                            st.rerun()
 
-                st.caption("Filtrar por Círculo")
-                circulos_marcados = []
+                st.caption("Círculo")
                 for i in range(0, len(CIRCULOS_RITUAIS), 2):
-                    c_c1, c_c2 = st.columns(2, gap="small")
-                    for col_c, circ_nome in zip([c_c1, c_c2], CIRCULOS_RITUAIS[i:i + 2]):
-                        if col_c.checkbox(circ_nome, value=False, key=f"flt_rit_circ_{ficha_id}_{circ_nome}"):
-                            circulos_marcados.append(circ_nome)
+                    cols_c = st.columns(2, gap="small")
+                    for col_c, circ_nome in zip(cols_c, CIRCULOS_RITUAIS[i:i + 2]):
+                        ativo = circ_nome in st.session_state[chave_circs]
+                        if col_c.button(
+                            circ_nome,
+                            key=f"pill_rit_circ_{ficha_id}_{circ_nome}",
+                            type="primary" if ativo else "secondary",
+                            use_container_width=True,
+                        ):
+                            if ativo:
+                                st.session_state[chave_circs].remove(circ_nome)
+                            else:
+                                st.session_state[chave_circs].append(circ_nome)
+                            st.rerun()
+
+                elementos_marcados = st.session_state[chave_elems]
+                circulos_marcados = st.session_state[chave_circs]
 
                 st.write("")
 

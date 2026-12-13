@@ -16,10 +16,6 @@ GRUPOS_HABILIDADE = [
     "Origem",
 ]
 
-def salvar_trilha(ficha_id):
-    ficha_url = f"{API_BASE}{ficha_id}/"
-    api_patch(ficha_url, {"trilha": st.session_state[f"trilha_inp_{ficha_id}"]})
-
 def renderizar_aba_habilidades(ficha):
     ficha_id = ficha["id"]
     ficha_url = f"{API_BASE}{ficha_id}/"
@@ -31,22 +27,12 @@ def renderizar_aba_habilidades(ficha):
         with st.container(border=True):
             st.markdown(
                 """
-                <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-3">
                     <h4 class="text-white fw-bold mb-0">Gerenciar Habilidades</h4>
                     <span class="bs-pill-badge">CATÁLOGO &amp; CRIAÇÃO</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
-            )
-
-            st.text_input(
-                "Trilha Escolhida",
-                value=ficha.get("trilha", ""),
-                placeholder="Trilha (Ex: Aniquilador, Investigador, Graduado...)",
-                key=f"trilha_inp_{ficha_id}",
-                label_visibility="collapsed",
-                on_change=salvar_trilha,
-                args=(ficha_id,),
             )
 
             chave_modo_hab = f"modo_hab_{ficha_id}"
@@ -76,6 +62,13 @@ def renderizar_aba_habilidades(ficha):
             st.write("")
 
             if st.session_state[chave_modo_hab] == "adicionar":
+                chave_cats = f"sel_hab_cats_{ficha_id}"
+                chave_grps = f"sel_hab_grps_{ficha_id}"
+                if chave_cats not in st.session_state:
+                    st.session_state[chave_cats] = []
+                if chave_grps not in st.session_state:
+                    st.session_state[chave_grps] = []
+
                 c_busca, c_limpar = st.columns([3.2, 1.3], vertical_alignment="center")
                 with c_busca:
                     busca_hab = st.text_input(
@@ -86,28 +79,47 @@ def renderizar_aba_habilidades(ficha):
                     ).strip().lower()
                 with c_limpar:
                     if st.button("Limpar", key=f"limpar_hab_{ficha_id}", type="secondary", use_container_width=True):
-                        for cat_nome in CATEGORIAS_HABILIDADE:
-                            st.session_state[f"flt_hab_cat_{ficha_id}_{cat_nome}"] = False
-                        for grp_nome in GRUPOS_HABILIDADE:
-                            st.session_state[f"flt_hab_grp_{ficha_id}_{grp_nome}"] = False
+                        st.session_state[chave_cats] = []
+                        st.session_state[chave_grps] = []
                         st.session_state[f"busca_hab_{ficha_id}"] = ""
                         st.rerun()
 
-                st.caption("Filtrar por Categoria")
-                categorias_marcadas = []
+                st.caption("Categoria")
                 for i in range(0, len(CATEGORIAS_HABILIDADE), 2):
-                    c_cat1, c_cat2 = st.columns(2, gap="small")
-                    for col_c, cat_nome in zip([c_cat1, c_cat2], CATEGORIAS_HABILIDADE[i:i + 2]):
-                        if col_c.checkbox(cat_nome, value=False, key=f"flt_hab_cat_{ficha_id}_{cat_nome}"):
-                            categorias_marcadas.append(cat_nome)
+                    cols_cat = st.columns(2, gap="small")
+                    for col_c, cat_nome in zip(cols_cat, CATEGORIAS_HABILIDADE[i:i + 2]):
+                        ativo = cat_nome in st.session_state[chave_cats]
+                        if col_c.button(
+                            cat_nome,
+                            key=f"pill_hab_cat_{ficha_id}_{cat_nome}",
+                            type="primary" if ativo else "secondary",
+                            use_container_width=True,
+                        ):
+                            if ativo:
+                                st.session_state[chave_cats].remove(cat_nome)
+                            else:
+                                st.session_state[chave_cats].append(cat_nome)
+                            st.rerun()
 
-                st.caption("Filtrar por Classe / Elemento / Origem")
-                grupos_marcados = []
-                for i in range(0, len(GRUPOS_HABILIDADE), 2):
-                    c_grp1, c_grp2 = st.columns(2, gap="small")
-                    for col_g, grp_nome in zip([c_grp1, c_grp2], GRUPOS_HABILIDADE[i:i + 2]):
-                        if col_g.checkbox(grp_nome, value=False, key=f"flt_hab_grp_{ficha_id}_{grp_nome}"):
-                            grupos_marcados.append(grp_nome)
+                st.caption("Classe / Elemento / Origem")
+                for i in range(0, len(GRUPOS_HABILIDADE), 3):
+                    cols_grp = st.columns(3, gap="small")
+                    for col_g, grp_nome in zip(cols_grp, GRUPOS_HABILIDADE[i:i + 3]):
+                        ativo = grp_nome in st.session_state[chave_grps]
+                        if col_g.button(
+                            grp_nome,
+                            key=f"pill_hab_grp_{ficha_id}_{grp_nome}",
+                            type="primary" if ativo else "secondary",
+                            use_container_width=True,
+                        ):
+                            if ativo:
+                                st.session_state[chave_grps].remove(grp_nome)
+                            else:
+                                st.session_state[chave_grps].append(grp_nome)
+                            st.rerun()
+
+                categorias_marcadas = st.session_state[chave_cats]
+                grupos_marcados = st.session_state[chave_grps]
 
                 st.write("")
 
@@ -115,7 +127,7 @@ def renderizar_aba_habilidades(ficha):
                     st.markdown(
                         """
                         <div class="rounded-4 p-3 text-center" style="background: rgba(11, 8, 18, 0.72); border: 1px dashed rgba(168,85,247,0.3);">
-                            <div class="text-secondary small">Marque um filtro acima ou digite na busca para listar as habilidades do catálogo.</div>
+                            <div class="text-secondary small">Selecione um filtro acima ou digite na busca para listar as habilidades do catálogo.</div>
                         </div>
                         """,
                         unsafe_allow_html=True,

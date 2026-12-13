@@ -100,6 +100,13 @@ def renderizar_aba_inventario(ficha):
             st.write("")
 
             if st.session_state[chave_modo_inv] == "adicionar":
+                chave_tipos = f"sel_inv_tipos_{ficha_id}"
+                chave_comb_auto = f"sel_inv_comb_auto_{ficha_id}"
+                if chave_tipos not in st.session_state:
+                    st.session_state[chave_tipos] = []
+                if chave_comb_auto not in st.session_state:
+                    st.session_state[chave_comb_auto] = False
+
                 c_busca, c_limpar = st.columns([3.2, 1.3], vertical_alignment="center")
                 with c_busca:
                     busca_inv = st.text_input(
@@ -110,24 +117,39 @@ def renderizar_aba_inventario(ficha):
                     ).strip().lower()
                 with c_limpar:
                     if st.button("Limpar", key=f"limpar_inv_{ficha_id}", type="secondary", use_container_width=True):
-                        for tipo_nome in TIPOS_ITEM:
-                            st.session_state[f"flt_inv_tipo_{ficha_id}_{tipo_nome}"] = False
+                        st.session_state[chave_tipos] = []
                         st.session_state[f"busca_inv_{ficha_id}"] = ""
                         st.rerun()
 
                 st.caption("Filtrar por Tipo")
-                tipos_marcados = []
-                for i in range(0, len(TIPOS_ITEM), 2):
-                    c_t1, c_t2 = st.columns(2, gap="small")
-                    for col_t, tipo_nome in zip([c_t1, c_t2], TIPOS_ITEM[i:i + 2]):
-                        if col_t.checkbox(tipo_nome, value=False, key=f"flt_inv_tipo_{ficha_id}_{tipo_nome}"):
-                            tipos_marcados.append(tipo_nome)
+                for i in range(0, len(TIPOS_ITEM), 3):
+                    cols_t = st.columns(3, gap="small")
+                    for col_t, tipo_nome in zip(cols_t, TIPOS_ITEM[i:i + 3]):
+                        ativo = tipo_nome in st.session_state[chave_tipos]
+                        if col_t.button(
+                            tipo_nome,
+                            key=f"pill_inv_tipo_{ficha_id}_{tipo_nome}",
+                            type="primary" if ativo else "secondary",
+                            use_container_width=True,
+                        ):
+                            if ativo:
+                                st.session_state[chave_tipos].remove(tipo_nome)
+                            else:
+                                st.session_state[chave_tipos].append(tipo_nome)
+                            st.rerun()
 
-                ativar_combate_cat = st.checkbox(
-                    "Ativar na coluna de Combate ao adicionar",
-                    value=False,
-                    key=f"cat_combate_{ficha_id}",
-                )
+                comb_ativo = st.session_state[chave_comb_auto]
+                if st.button(
+                    "Ativar na Coluna de Combate ao Adicionar",
+                    key=f"pill_cat_combate_{ficha_id}",
+                    type="primary" if comb_ativo else "secondary",
+                    use_container_width=True,
+                ):
+                    st.session_state[chave_comb_auto] = not comb_ativo
+                    st.rerun()
+
+                tipos_marcados = st.session_state[chave_tipos]
+                ativar_combate_cat = st.session_state[chave_comb_auto]
 
                 st.write("")
 
