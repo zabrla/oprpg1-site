@@ -133,7 +133,7 @@ def aplicar_tema_bootstrap():
                 border: 1px solid var(--border-glow);
                 border-radius: 999px;
                 padding: 0.65rem 1.4rem;
-                margin-bottom: 1.25rem;
+                margin-bottom: 1.5rem;
             }
 
             .bs-pill-badge {
@@ -168,6 +168,16 @@ def aplicar_tema_bootstrap():
                 color: #a855f7;
                 line-height: 1.1;
             }
+
+            .st-key-header_ordo_realitas {
+                background: rgba(19, 14, 32, 0.85) !important;
+                backdrop-filter: blur(14px) !important;
+                border: 1px solid rgba(168, 85, 247, 0.32) !important;
+                border-radius: 999px !important;
+                padding: 0.55rem 1.4rem !important;
+                margin-bottom: 1.5rem !important;
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(147, 51, 234, 0.14) !important;
+            }
         </style>
         """,
         unsafe_allow_html=True,
@@ -175,22 +185,60 @@ def aplicar_tema_bootstrap():
 
 
 def renderizar_navbar_bootstrap(usuario_nome=None):
-    badge_usuario = (
-        f'<span class="badge rounded-pill px-3 py-2" style="background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #f3e8ff;">Agente: {usuario_nome}</span>'
-        if usuario_nome
-        else '<span class="bs-pill-badge">Acesso Restrito • Ordo Realitas</span>'
-    )
-    st.markdown(
-        f"""
-        <div class="bs-navbar-custom d-flex flex-wrap justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-3">
-                <span class="fw-bold fs-5 text-white">🔮 ORDO<span style="color:#a855f7;">REALITAS</span></span>
-                <span class="d-none d-md-inline text-secondary small">Arquivo Confidencial &amp; Fichas</span>
+    if not usuario_nome:
+        st.markdown(
+            """
+            <div class="bs-navbar-custom d-flex flex-wrap justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="fw-bold fs-5 text-white">ORDO<span style="color:#a855f7;">REALITAS</span></span>
+                    <span class="d-none d-md-inline text-secondary small">Arquivo Confidencial &amp; Fichas</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="bs-pill-badge">Acesso Restrito • Ordo Realitas</span>
+                </div>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                {badge_usuario}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
+        return
+
+    with st.container(key="header_ordo_realitas"):
+        col_brand, col_agentes, col_user, col_sair = st.columns([4.2, 1.5, 1.8, 1.0], vertical_alignment="center")
+        with col_brand:
+            st.markdown(
+                """
+                <div class="d-flex align-items-center gap-3" style="padding: 0.2rem 0;">
+                    <span class="fw-bold fs-5 text-white">ORDO<span style="color:#a855f7;">REALITAS</span></span>
+                    <span class="d-none d-lg-inline text-secondary small">Arquivo Confidencial &amp; Fichas</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with col_agentes:
+            if st.button(
+                "Meus Agentes",
+                key="header_btn_meus_agentes",
+                type="primary" if st.session_state.get("modo_tela") == "agentes" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state.ficha_ativa_id = None
+                st.session_state.modo_tela = "agentes"
+                st.rerun()
+        with col_user:
+            st.markdown(
+                f"""
+                <div class="text-center">
+                    <span class="badge rounded-pill px-3 py-2" style="background: rgba(147, 51, 234, 0.25); border: 1px solid #a855f7; color: #f3e8ff;">
+                        Agente: {usuario_nome}
+                    </span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with col_sair:
+            if st.button("Sair", key="header_btn_sair", type="secondary", use_container_width=True):
+                st.session_state.auth_token = None
+                st.session_state.usuario_atual = None
+                st.session_state.ficha_ativa_id = None
+                st.session_state.modo_tela = "agentes"
+                st.rerun()
